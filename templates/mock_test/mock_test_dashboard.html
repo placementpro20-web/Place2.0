@@ -1,999 +1,923 @@
 {% extends "layout.html" %}
-{% block title %}Mock Test Dashboard | Placement Portal{% endblock %}
 {% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
 <style>
     .mock-dashboard {
-        --primary: #6366f1;
-        --primary-dark: #4f46e5;
-        --surface: var(--card-bg, #ffffff);
-        --text: var(--text-primary, #171923);
-        --muted: var(--text-secondary, #777);
-        --border: var(--border-color, #e5e7eb);
-        max-width: 1450px;
-        margin: auto;
-        padding: 25px 20px 60px;
-    }
-    .mock-dashboard * {
-        box-sizing: border-box;
-    }
-    .mock-hero {
-        position: relative;
-        overflow: hidden;
-        padding: 48px;
-        border-radius: 25px;
-        color: white;
-        background: linear-gradient(125deg, #312e81, #4f46e5 55%, #818cf8);
-        box-shadow: 0 18px 45px rgba(79, 70, 229, .20);
-    }
-
-    .mock-hero::before,
-    .mock-hero::after {
-        content: "";
-        position: absolute;
-        border-radius: 50%;
-        background: rgba(255,255,255,.08);
-    }
-
-    .mock-hero::before {
-        width: 300px;
-        height: 300px;
-        right: -80px;
-        top: -130px;
-    }
-
-    .mock-hero::after {
-        width: 220px;
-        height: 220px;
-        right: 180px;
-        bottom: -170px;
-    }
-
-    .hero-content {
-        position: relative;
-        z-index: 2;
-        max-width: 720px;
-    }
-
-    .hero-label {
-        display: inline-flex;
-        padding: 8px 13px;
-        border: 1px solid rgba(255,255,255,.25);
-        border-radius: 30px;
-        background: rgba(255,255,255,.12);
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 1.5px;
-    }
-
-    .mock-hero h1 {
-        margin: 22px 0 12px;
-        color: white;
-        font-size: clamp(30px, 5vw, 45px);
-        font-weight: 900;
-        line-height: 1.15;
-    }
-
-    .mock-hero p {
-        max-width: 600px;
-        color: rgba(255,255,255,.82);
-        font-size: 15px;
-        line-height: 1.8;
-    }
-
-    .hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 27px;
-    }
-
-    .hero-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 13px 20px;
-        border-radius: 11px;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 800;
-        transition: .2s;
-    }
-
-    .hero-btn-primary {
-        background: white;
-        color: #4338ca;
-    }
-
-    .hero-btn-secondary {
-        color: white;
-        border: 1px solid rgba(255,255,255,.4);
-        background: rgba(255,255,255,.12);
-    }
-
-    .hero-btn:hover {
-        transform: translateY(-3px);
-        color: inherit;
-    }
-
-    .dashboard-stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 17px;
-        margin: 25px 0 38px;
-    }
-
-    .stat-card {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        padding: 21px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 17px;
-    }
-
-    .stat-icon {
-        display: grid;
-        place-items: center;
-        width: 49px;
-        height: 49px;
-        flex-shrink: 0;
-        border-radius: 14px;
-        background: rgba(99,102,241,.11);
-        font-size: 23px;
-    }
-
-    .stat-card strong {
-        display: block;
-        color: var(--text);
-        font-size: 22px;
-        font-weight: 900;
-    }
-
-    .stat-card span {
-        display: block;
-        margin-top: 4px;
-        color: var(--muted);
-        font-size: 12px;
-    }
-
-    .dashboard-section {
-        margin-top: 43px;
-    }
-
-    .section-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 20px;
-        margin-bottom: 21px;
-    }
-
-    .section-eyebrow {
-        color: var(--primary);
-        font-size: 10px;
-        font-weight: 900;
-        letter-spacing: 1.7px;
-    }
-
-    .section-heading h2 {
-        margin: 7px 0;
-        color: var(--text);
-        font-size: 25px;
-        font-weight: 900;
-    }
-
-    .section-heading p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.6;
-    }
+        background:#f5f6fc;
+        min-height:100vh;
+        padding:28px 3%;
+        font-family:'DM Sans',sans-serif;
+        color:#17213b;
+    }
 
-    .hub-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 17px;
+    .md-container {
+        max-width:1450px;
+        margin:auto;
     }
 
-    .hub-card {
-        position: relative;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        min-height: 120px;
-        padding: 21px;
-        color: var(--text);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        text-decoration: none;
-        transition: .25s ease;
+    .md-header {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:15px;
+        margin-bottom:24px;
     }
 
-    .hub-card:hover {
-        transform: translateY(-5px);
-        border-color: var(--primary);
-        box-shadow: 0 12px 30px rgba(79,70,229,.10);
-        color: var(--text);
+    .md-header h1 {
+        font:800 29px Manrope,sans-serif;
+        margin:5px 0;
+    }
+
+    .md-header p {
+        color:#8992a8;
+        font-size:13px;
+    }
+
+    .md-btn {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:9px;
+        padding:12px 17px;
+        border-radius:11px;
+        font-size:12px;
+        font-weight:800;
+        text-decoration:none;
+        border:0;
+        cursor:pointer;
+        transition:.2s;
     }
-
-    .hub-icon {
-        display: grid;
-        place-items: center;
-        width: 52px;
-        height: 52px;
-        flex-shrink: 0;
-        border-radius: 15px;
-        background: rgba(99,102,241,.11);
-        font-size: 24px;
-    }
-
-    .hub-card h3 {
-        margin: 0 0 7px;
-        font-size: 14px;
-        font-weight: 850;
+
+    .md-btn:hover {
+        transform:translateY(-3px);
     }
 
-    .hub-card p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 11px;
-        line-height: 1.6;
+    .md-primary {
+        background:linear-gradient(120deg,#675bea,#4740c5);
+        color:white;
+        box-shadow:0 8px 20px #6258e833;
+    }
+
+    .md-light {
+        background:white;
+        color:#5149c8;
+        border:1px solid #e8e9f2;
     }
 
-    .hub-arrow {
-        margin-left: auto;
-        color: var(--primary);
-        font-size: 20px;
+    .md-hero {
+        background:linear-gradient(115deg,#191e4e,#37348d,#7066ed);
+        border-radius:24px;
+        padding:38px;
+        color:white;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:25px;
+        margin-bottom:22px;
+        overflow:hidden;
     }
 
-    .hub-card.featured {
-        background: linear-gradient(135deg, #eef2ff, #f5f3ff);
-        border-color: #c7d2fe;
+    .md-hero h2 {
+        font:800 clamp(26px,4vw,40px) Manrope,sans-serif;
+        line-height:1.2;
+        margin:15px 0;
     }
 
-    .created-tests-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 17px;
+    .md-hero p {
+        color:#d9d8ff;
+        font-size:13px;
+        line-height:1.8;
+        max-width:620px;
     }
 
-    .created-test-card {
-        padding: 22px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        transition: .2s;
+    .md-hero-icon {
+        width:155px;
+        height:155px;
+        flex-shrink:0;
+        display:grid;
+        place-items:center;
+        border-radius:35px;
+        background:#ffffff20;
+        border:1px solid #ffffff35;
+        font-size:65px;
     }
 
-    .created-test-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 28px rgba(0,0,0,.07);
+    .md-stats {
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:15px;
+        margin-bottom:25px;
     }
 
-    .test-card-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
+    .md-stat {
+        background:white;
+        padding:21px;
+        border-radius:17px;
+        border:1px solid #e9ebf3;
+        display:flex;
+        align-items:center;
+        gap:15px;
+        box-shadow:0 8px 25px #252b4b08;
     }
 
-    .test-status,
-    .test-visibility {
-        display: inline-flex;
-        padding: 7px 10px;
-        border-radius: 20px;
-        font-size: 10px;
-        font-weight: 850;
+    .md-stat-icon {
+        width:48px;
+        height:48px;
+        display:grid;
+        place-items:center;
+        border-radius:14px;
+        background:#f0efff;
+        color:#655bea;
+        font-size:19px;
     }
 
-    .test-status.waiting {
-        color: #92400e;
-        background: #fef3c7;
+    .md-stat strong {
+        display:block;
+        font:800 25px Manrope;
     }
 
-    .test-status.in-progress {
-        color: #047857;
-        background: #d1fae5;
+    .md-stat small {
+        color:#8992a8;
+        font-size:11px;
     }
 
-    .test-status.ended {
-        color: #475569;
-        background: #e2e8f0;
+    .md-section {
+        background:white;
+        border:1px solid #e9ebf3;
+        padding:24px;
+        border-radius:19px;
+        margin-bottom:20px;
+        box-shadow:0 8px 25px #252b4b08;
     }
 
-    .test-visibility {
-        color: #4338ca;
-        background: #eef2ff;
+    .md-section-head {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:14px;
+        margin-bottom:20px;
     }
 
-    .created-test-card h3 {
-        margin: 19px 0 8px;
-        color: var(--text);
-        font-size: 17px;
-        font-weight: 850;
+    .md-section h3 {
+        font:800 18px Manrope;
+        margin:0;
     }
 
-    .created-test-card > p {
-        min-height: 40px;
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.6;
+    .md-section-head p {
+        color:#9299aa;
+        font-size:11px;
+        margin:6px 0 0;
     }
 
-    .test-details {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-        margin: 19px 0;
-        padding: 15px 0;
-        border-top: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
+    .md-search {
+        border:1px solid #e8eaf2;
+        background:#fafbff;
+        padding:11px 14px;
+        border-radius:10px;
+        outline:none;
+        width:260px;
+        font-size:12px;
     }
 
-    .test-details strong {
-        display: block;
-        color: var(--text);
-        font-size: 18px;
-        font-weight: 900;
+    .md-search:focus {
+        border-color:#655bea;
+        box-shadow:0 0 0 3px #655bea15;
     }
 
-    .test-details span {
-        display: block;
-        margin-top: 5px;
-        color: var(--muted);
-        font-size: 10px;
+    .md-grid {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:14px;
     }
 
-    .test-room-btn {
-        display: block;
-        padding: 12px;
-        border-radius: 10px;
-        color: white;
-        background: var(--primary-dark);
-        text-align: center;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 850;
+    .md-card {
+        padding:18px;
+        border:1px solid #e9ebf3;
+        border-radius:15px;
+        transition:.25s;
+        background:linear-gradient(145deg,#fff,#fafaff);
     }
 
-    .test-room-btn:hover {
-        color: white;
-        background: #3730a3;
+    .md-card:hover {
+        transform:translateY(-4px);
+        border-color:#c8c3ff;
+        box-shadow:0 13px 30px #5149c81a;
     }
 
-    .empty-state {
-        padding: 42px 20px;
-        border: 1px dashed var(--border);
-        border-radius: 18px;
-        background: var(--surface);
-        text-align: center;
+    .md-card-icon {
+        width:43px;
+        height:43px;
+        border-radius:13px;
+        display:grid;
+        place-items:center;
+        background:#f0efff;
+        color:#6258e8;
+        font-size:18px;
+        margin-bottom:14px;
     }
 
-    .empty-state-icon {
-        font-size: 40px;
+    .md-card h4 {
+        font:800 14px Manrope;
+        margin:0 0 9px;
     }
 
-    .empty-state h3 {
-        margin: 13px 0 7px;
-        color: var(--text);
-        font-size: 17px;
-        font-weight: 850;
+    .md-meta {
+        display:flex;
+        flex-wrap:wrap;
+        gap:7px;
+        color:#8790a5;
+        font-size:10px;
+        margin:12px 0;
     }
 
-    .empty-state p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 12px;
+    .md-meta span {
+        background:#f3f4f9;
+        padding:6px 8px;
+        border-radius:7px;
     }
 
-    .course-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 13px;
-        margin-bottom: 20px;
+    .md-link {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding-top:12px;
+        border-top:1px solid #eff0f5;
+        color:#5e55dc;
+        font-size:11px;
+        font-weight:800;
+        text-decoration:none;
     }
 
-    .course-search {
-        width: min(100%, 350px);
-        padding: 13px 16px;
-        color: var(--text);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 11px;
-        outline: none;
-        font-size: 13px;
+    .md-link:hover {
+        color:#2921a5;
     }
 
-    .course-search:focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(99,102,241,.10);
+    .md-status {
+        padding:6px 10px;
+        border-radius:30px;
+        font-size:9px;
+        font-weight:800;
     }
 
-    .category-filters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
+    .status-published {
+        background:#e6f8ee;
+        color:#16965b;
     }
 
-    .category-filter {
-        padding: 9px 14px;
-        color: var(--muted);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 30px;
-        cursor: pointer;
-        font-size: 11px;
-        font-weight: 800;
+    .status-other {
+        background:#fff2dc;
+        color:#b17a19;
     }
 
-    .category-filter.active,
-    .category-filter:hover {
-        color: white;
-        background: var(--primary);
-        border-color: var(--primary);
+    .status-ended {
+        background:#ffeded;
+        color:#d34d55;
     }
 
-    .course-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 17px;
-    }
+    /* QUICK ACCESS */
 
-    .course-card {
-        display: flex;
-        flex-direction: column;
-        padding: 22px;
-        color: var(--text);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 17px;
-        transition: .2s;
+    .md-actions {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:12px;
     }
 
-    .course-card:hover {
-        transform: translateY(-4px);
-        border-color: #a5b4fc;
-        box-shadow: 0 12px 28px rgba(79,70,229,.08);
+    .md-action-card {
+        padding:18px;
+        border:1px solid #e9ebf3;
+        border-radius:14px;
+        color:#26304a;
+        text-decoration:none;
+        display:flex;
+        align-items:center;
+        gap:13px;
+        transition:.2s;
+        min-width:0;
     }
 
-    .course-card-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
+    .md-action-card:hover {
+        background:#f6f5ff;
+        border-color:#c8c3ff;
+        transform:translateY(-3px);
+        color:#5149c8;
     }
 
-    .course-icon {
-        display: grid;
-        place-items: center;
-        width: 46px;
-        height: 46px;
-        border-radius: 13px;
-        background: rgba(99,102,241,.11);
-        font-size: 22px;
+    .md-action-card i {
+        color:#655bea;
+        font-size:21px;
     }
 
-    .course-level {
-        padding: 6px 10px;
-        border-radius: 20px;
-        color: #4338ca;
-        background: #eef2ff;
-        font-size: 10px;
-        font-weight: 850;
+    .md-action-card strong {
+        display:block;
+        font-size:12px;
     }
 
-    .course-card h3 {
-        margin: 18px 0 7px;
-        color: var(--text);
-        font-size: 17px;
-        font-weight: 850;
+    .md-action-card small {
+        color:#9299aa;
+        font-size:10px;
     }
 
-    .course-card p {
-        flex: 1;
-        margin: 0 0 18px;
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.6;
-    }
+    /* CREATED TESTS TOGGLE */
 
-    .course-meta {
-        margin-bottom: 15px;
-        color: var(--muted);
-        font-size: 11px;
+    .md-toggle-btn {
+        background:#f0efff;
+        color:#554bd0;
+        border:1px solid #dedbff;
+        border-radius:10px;
+        padding:11px 16px;
+        font-size:11px;
+        font-weight:800;
+        cursor:pointer;
+        display:flex;
+        align-items:center;
+        gap:9px;
+        transition:.2s;
     }
 
-    .course-open-btn {
-        display: block;
-        padding: 12px;
-        border-radius: 10px;
-        color: white;
-        background: var(--primary-dark);
-        text-align: center;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 850;
+    .md-toggle-btn:hover {
+        background:#655bea;
+        color:white;
     }
 
-    .course-open-btn:hover {
-        color: white;
-        background: #3730a3;
+    .md-created-content {
+        display:none;
     }
 
-    .no-courses {
-        display: none;
-        padding: 35px;
-        color: var(--muted);
-        background: var(--surface);
-        border: 1px dashed var(--border);
-        border-radius: 15px;
-        text-align: center;
-        font-size: 13px;
+    .md-created-content.show {
+        display:block;
+        animation:mdFade .3s ease;
     }
 
-    @media(max-width: 1000px) {
-        .hub-grid,
-        .created-tests-grid,
-        .course-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+    @keyframes mdFade {
+        from {
+            opacity:0;
+            transform:translateY(8px);
+        }
+        to {
+            opacity:1;
+            transform:translateY(0);
         }
     }
 
-    @media(max-width: 650px) {
+    .md-created-test {
+        display:flex;
+        flex-direction:column;
+        gap:12px;
+    }
+
+    .md-test-top {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        flex-wrap:wrap;
+    }
+
+    .md-test-description {
+        color:#9299aa;
+        font-size:12px;
+        line-height:1.6;
+    }
+
+    .md-test-details {
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        font-size:10px;
+        color:#8790a5;
+    }
+
+    .md-test-details span {
+        background:#f3f4f9;
+        padding:7px 9px;
+        border-radius:7px;
+    }
+
+    .md-empty {
+        text-align:center;
+        padding:35px 15px;
+        color:#9299aa;
+        grid-column:1/-1;
+    }
+
+    .md-empty i {
+        font-size:35px;
+        color:#aaa5ee;
+        margin-bottom:12px;
+    }
+
+    .md-empty h4 {
+        color:#27314b;
+        font:800 15px Manrope;
+    }
+
+    .md-footer {
+        text-align:center;
+        color:#9299aa;
+        font-size:11px;
+        padding:15px;
+    }
+
+    @media(max-width:1000px) {
+        .md-actions {
+            grid-template-columns:repeat(2,1fr);
+        }
+        .md-grid {
+            grid-template-columns:repeat(2,1fr);
+        }
+    }
+
+    @media(max-width:600px) {
         .mock-dashboard {
-            padding: 15px 12px 40px;
+            padding:15px 10px;
         }
 
-        .mock-hero {
-            padding: 30px 23px;
+        .md-hero {
+            padding:25px;
         }
 
-        .dashboard-stats {
-            grid-template-columns: 1fr;
+        .md-hero-icon {
+            display:none;
         }
 
-        .hub-grid,
-        .created-tests-grid,
-        .course-grid {
-            grid-template-columns: 1fr;
+        .md-stats {
+            grid-template-columns:1fr;
         }
 
-        .section-heading {
-            align-items: flex-start;
-            flex-direction: column;
+        .md-grid,
+        .md-actions {
+            grid-template-columns:1fr;
         }
 
-        .course-toolbar {
-            align-items: stretch;
-            flex-direction: column;
+        .md-section {
+            padding:17px;
         }
 
-        .course-search {
-            width: 100%;
-        }
-    }
-
-    @media(prefers-reduced-motion: reduce) {
-        .mock-dashboard *,
-        .mock-dashboard *::before,
-        .mock-dashboard *::after {
-            transition: none !important;
-            animation: none !important;
+        .md-search {
+            width:100%;
         }
     }
 </style>
 
+
 <div class="mock-dashboard">
+    <div class="md-container">
 
-    <section class="mock-hero">
-        <div class="hero-content">
-            <span class="hero-label">PLACEMENT PREPARATION PLATFORM</span>
-            <h1>Master Your Skills.<br>Get Placement Ready.</h1>
-            <p>
-                Practice technical questions, create custom assessments,
-                challenge yourself and track your preparation journey
-                with your personal mock test center.
-            </p>
+        <!-- HEADER -->
 
-            <div class="hero-actions">
-                <a href="#courses-section" class="hero-btn hero-btn-primary">
-                    Explore Courses →
-                </a>
-                <a href="{{ url_for('my_mock_tests') }}" class="hero-btn hero-btn-secondary">
-                    My Mock Tests
-                </a>
-            </div>
-        </div>
-    </section>
+        <div class="md-header">
 
-    <section class="dashboard-stats">
-        <div class="stat-card">
-            <div class="stat-icon">📚</div>
             <div>
-                <strong>{{ courses|length }}</strong>
-                <span>Available Courses</span>
-            </div>
-        </div>
+                <small style="color:#655bea;font-weight:800;letter-spacing:2px">
+                    PLACEMENTPRO LEARNING SUITE
+                </small>
 
-        <div class="stat-card">
-            <div class="stat-icon">📝</div>
-            <div>
-                <strong>{{ created_tests|default([])|length }}</strong>
-                <span>Tests Created By You</span>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">🚀</div>
-            <div>
-                <strong>24/7</strong>
-                <span>Practice Anytime</span>
-            </div>
-        </div>
-    </section>
-
-    <section class="dashboard-section">
-        <div class="section-heading">
-            <div>
-                <span class="section-eyebrow">YOUR WORKSPACE</span>
-                <h2>Learning & Performance Hub</h2>
-                <p>Everything you need to practice, compete and manage your assessments.</p>
-            </div>
-        </div>
-
-        <div class="hub-grid">
-
-            <a href="#courses-section" class="hub-card">
-                <div class="hub-icon">📚</div>
-                <div>
-                    <h3>Explore Courses</h3>
-                    <p>Discover subjects and practice questions.</p>
-                </div>
-                <span class="hub-arrow">↗</span>
-            </a>
-
-            <a href="/mock-tests/create" class="hub-card featured">
-                <div class="hub-icon">✦</div>
-                <div>
-                    <h3>Create Custom Test</h3>
-                    <p>Build your own assessment and invite students.</p>
-                </div>
-                <span class="hub-arrow">↗</span>
-            </a>
-
-            <a href="{{ url_for('my_mock_tests') }}" class="hub-card">
-                <div class="hub-icon">📝</div>
-                <div>
-                    <h3>My Mock Tests</h3>
-                    <p>Manage your tests and joined assessments.</p>
-                </div>
-                <span class="hub-arrow">↗</span>
-            </a>
-
-            <a href="#leaderboard-info" class="hub-card">
-                <div class="hub-icon">🏆</div>
-                <div>
-                    <h3>Leaderboard</h3>
-                    <p>Check rankings on individual test leaderboards.</p>
-                </div>
-                <span class="hub-arrow">↗</span>
-            </a>
-
-            <a href="#result-history-info" class="hub-card">
-                <div class="hub-icon">📊</div>
-                <div>
-                    <h3>Result History</h3>
-                    <p>Access your completed test performance.</p>
-                </div>
-                <span class="hub-arrow">↗</span>
-            </a>
-
-            <a href="#created-tests-section" class="hub-card">
-                <div class="hub-icon">📁</div>
-                <div>
-                    <h3>Custom Test History</h3>
-                    <p>Track tests created and managed by you.</p>
-                </div>
-                <span class="hub-arrow">↗</span>
-            </a>
-
-        </div>
-    </section>
-
-    <section class="dashboard-section" id="created-tests-section">
-        <div class="section-heading">
-            <div>
-                <span class="section-eyebrow">TEST MANAGEMENT</span>
-                <h2>Your Created Tests</h2>
-                <p>Monitor your custom tests, participants and test room status.</p>
-            </div>
-
-            <a href="{{ url_for('my_mock_tests') }}"
-               class="view-all-btn"
-               style="color:var(--primary);font-size:13px;font-weight:800;text-decoration:none;">
-                View All Tests →
-            </a>
-        </div>
-
-        {% if created_tests %}
-        <div class="created-tests-grid">
-            {% for test in created_tests %}
-            <article class="created-test-card">
-
-                <div class="test-card-top">
-                    <span class="test-status {{ test.display_status|lower|replace(' ', '-') }}">
-                        {{ test.display_status }}
-                    </span>
-
-                    <span class="test-visibility">
-                        {{ test.visibility }}
-                    </span>
-                </div>
-
-                <h3>{{ test.title }}</h3>
+                <h1>Mock Test Center</h1>
 
                 <p>
-                    {{ test.description or 'Custom mock test created by you.' }}
+                    Practice, evaluate and improve your placement preparation.
+                </p>
+            </div>
+
+            <div class="md-actions">
+
+                <a href="{{ url_for('mock_test_history') }}"
+                   class="md-btn md-light">
+
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Test History
+
+                </a>
+
+                <a href="{{ url_for('create_mock_test') }}"
+                   class="md-btn md-primary">
+
+                    <i class="fa-solid fa-plus"></i>
+                    Create Test
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- HERO -->
+
+        <div class="md-hero">
+
+            <div>
+
+            <span style="font-size:10px;letter-spacing:2px;font-weight:800">
+                YOUR PERSONAL TESTING WORKSPACE
+            </span>
+
+                <h2>
+                    Learn More.<br>
+                    Practice Smarter.
+                </h2>
+
+                <p>
+                    Explore courses, practice subject-wise questions,
+                    create assessments and check your performance.
                 </p>
 
-                <div class="test-details">
-                    <div>
-                        <strong>{{ test.question_count }}</strong>
-                        <span>Questions</span>
-                    </div>
+                <a href="#courses" class="md-btn md-light">
+                    Explore Courses
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
 
-                    <div>
-                        <strong>{{ test.duration_minutes }}</strong>
-                        <span>Minutes</span>
-                    </div>
+            </div>
 
-                    <div>
-                        <strong>{{ test.participant_count }}</strong>
-                        <span>Participants</span>
-                    </div>
+            <div class="md-hero-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+
+        <div class="md-stats">
+
+            <div class="md-stat">
+                <div class="md-stat-icon">
+                    <i class="fa-solid fa-book-open"></i>
                 </div>
 
-                <a href="{{ url_for('mock_test_waiting_room', share_token=test.share_token) }}"
-                   class="test-room-btn">
-                    Open Test Room →
-                </a>
-
-                {% if test.share_token %}
-                <a href="{{ url_for('mock_test_leaderboard', share_token=test.share_token) }}"
-                   style="display:block;margin-top:10px;text-align:center;color:var(--primary);font-size:12px;font-weight:800;text-decoration:none;">
-                    View Test Leaderboard
-                </a>
-                {% endif %}
-
-            </article>
-            {% endfor %}
-        </div>
-
-        {% else %}
-        <div class="empty-state">
-            <div class="empty-state-icon">📋</div>
-            <h3>No Custom Tests Created Yet</h3>
-            <p>Create your first mock test and invite other students to participate.</p>
-            <a href="/mock-tests/create"
-               class="test-room-btn"
-               style="display:inline-block;margin-top:17px;padding:12px 22px;">
-                Create Your First Test →
-            </a>
-        </div>
-        {% endif %}
-    </section>
-
-    <section class="dashboard-section" id="leaderboard-info">
-        <div class="section-heading">
-            <div>
-                <span class="section-eyebrow">COMPETE & IMPROVE</span>
-                <h2>Leaderboard</h2>
-                <p>Compare your performance with participants in your custom tests.</p>
-            </div>
-        </div>
-
-        {% if created_tests %}
-        <div class="hub-grid">
-            {% for test in created_tests %}
-            <a href="{{ url_for('mock_test_leaderboard', share_token=test.share_token) }}"
-               class="hub-card">
-                <div class="hub-icon">🏆</div>
                 <div>
-                    <h3>{{ test.title }}</h3>
-                    <p>View participant rankings and scores.</p>
+                    <strong>{{ courses|length }}</strong>
+                    <small>Available Courses</small>
                 </div>
-                <span class="hub-arrow">↗</span>
-            </a>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state">
-            <div class="empty-state-icon">🏆</div>
-            <h3>Leaderboards Will Appear Here</h3>
-            <p>Create a custom test to access its participant leaderboard.</p>
-        </div>
-        {% endif %}
-    </section>
-
-    <section class="dashboard-section" id="result-history-info">
-        <div class="section-heading">
-            <div>
-                <span class="section-eyebrow">YOUR PERFORMANCE</span>
-                <h2>Result History</h2>
-                <p>Review your completed mock tests and track your progress.</p>
             </div>
-        </div>
 
-        <div class="empty-state">
-            <div class="empty-state-icon">📊</div>
-            <h3>Track Your Test Results</h3>
-            <p>
-                Your result history will be available here once the result
-                history backend is connected.
-            </p>
-            <a href="{{ url_for('my_mock_tests') }}"
-               class="test-room-btn"
-               style="display:inline-block;margin-top:17px;padding:12px 22px;">
-                Open My Mock Tests →
-            </a>
-        </div>
-    </section>
+            <div class="md-stat">
+                <div class="md-stat-icon">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                </div>
 
-    <section class="dashboard-section" id="courses-section">
-        <div class="section-heading">
-            <div>
-                <span class="section-eyebrow">PRACTICE & LEARN</span>
-                <h2>Explore Courses</h2>
-                <p>Select a course and improve your technical knowledge.</p>
+                <div>
+                    <strong>{{ created_tests|length }}</strong>
+                    <small>Tests Created By You</small>
+                </div>
             </div>
-        </div>
 
-        <div class="course-toolbar">
-            <input
-                    type="search"
-                    id="courseSearch"
-                    class="course-search"
-                    placeholder="🔍 Search courses..."
-                    autocomplete="off"
-            >
+            <div class="md-stat">
+                <div class="md-stat-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
 
-            <div class="category-filters">
-                <button type="button" class="category-filter active" data-filter="all">
-                    All Courses
-                </button>
-                <button type="button" class="category-filter" data-filter="school">
-                    School
-                </button>
-                <button type="button" class="category-filter" data-filter="college">
-                    College
-                </button>
-                <button type="button" class="category-filter" data-filter="it">
-                    IT & Technology
-                </button>
+                <div>
+                    <strong>24/7</strong>
+                    <small>Practice Anytime</small>
+                </div>
             </div>
+
         </div>
 
-        <div class="course-grid" id="courseGrid">
-            {% for course in courses %}
-            <article class="course-card"
-                     data-name="{{ course.course_name|lower }}"
-                     data-level="{{ course.education_level|default('', true)|lower }}"
-                     data-group="{{ course.level_group|default('', true)|lower }}">
 
-                <div class="course-card-top">
-                    <div class="course-icon">
-                        {% if 'computer' in course.course_name|lower or 'python' in course.course_name|lower or 'java' in course.course_name|lower %}
-                        💻
-                        {% elif 'science' in course.course_name|lower %}
-                        🔬
-                        {% elif 'commerce' in course.course_name|lower %}
-                        📈
-                        {% else %}
-                        📘
-                        {% endif %}
+        <!-- QUICK ACCESS ABOVE COURSES -->
+
+        <section class="md-section">
+
+            <div class="md-section-head">
+                <div>
+                    <h3>
+                        <i class="fa-solid fa-bolt" style="color:#655bea"></i>
+                        Quick Access
+                    </h3>
+
+                    <p>Quickly access your mock test modules.</p>
+                </div>
+            </div>
+
+            <div class="md-actions">
+
+
+                <a href="{{ url_for('available_courses') }}" class="btn btn-primary">
+                    <i class="fa-solid fa-book-open"></i>
+                    Available Courses
+                </a>
+                <a href="{{ url_for('create_mock_test') }}"
+                   class="md-action-card">
+
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                    <div>
+                        <strong>Create Custom Test</strong>
+                        <small>Configure questions and duration</small>
                     </div>
 
-                    <span class="course-level">
+                </a>
+
+                <a href="{{ url_for('my_mock_tests') }}"
+                   class="md-action-card">
+
+                    <i class="fa-solid fa-file-circle-check"></i>
+
+                    <div>
+                        <strong>My Mock Tests</strong>
+                        <small>Manage your assessments</small>
+                    </div>
+
+                </a>
+
+                <a href="{{ url_for('mock_test_history') }}"
+                   class="md-action-card">
+
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+
+                    <div>
+                        <strong>Test History</strong>
+                        <small>View previous attempts</small>
+                    </div>
+
+                </a>
+
+                <a href="{{ url_for('my_mock_tests') }}"
+                   class="md-action-card">
+
+                    <i class="fa-solid fa-chart-line"></i>
+
+                    <div>
+                        <strong>My Performance</strong>
+                        <small>View your mock test activity</small>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- EXPLORE COURSES -->
+
+        <section class="md-section" id="courses">
+
+            <div class="md-section-head">
+
+                <div>
+                    <h3>
+                        <i class="fa-solid fa-layer-group"
+                           style="color:#655bea"></i>
+                        Explore Courses
+                    </h3>
+
+                    <p>Select a course to view its subjects.</p>
+                </div>
+
+                <input
+                        class="md-search"
+                        id="courseSearch"
+                        type="search"
+                        placeholder="Search course..."
+                        oninput="filterCourses()">
+
+            </div>
+
+
+            <div class="md-grid" id="courseGrid">
+
+                {% for course in courses %}
+
+                <div class="md-card course-item"
+                     data-name="{{ course.course_name|lower }}">
+
+                    <div class="md-card-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+
+                    <h4>{{ course.course_name }}</h4>
+
+                    <div class="md-meta">
+                    <span>
                         {{ course.education_level or 'General' }}
                     </span>
+
+                        <span>
+                        {{ course.level_group or 'All Levels' }}
+                    </span>
+                    </div>
+
+                    <a href="{{ url_for('mock_course_subjects',course_id=course.id) }}"
+                       class="md-link">
+
+                        View Subjects
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
                 </div>
 
-                <h3>{{ course.course_name }}</h3>
+                {% else %}
 
-                <p>
-                    {{ course.description|default('Practice important concepts and improve your knowledge through mock tests.', true) }}
-                </p>
-
-                <div class="course-meta">
-                    {{ course.level_group or 'All Levels' }}
+                <div class="md-empty">
+                    <i class="fa-solid fa-book-open"></i>
+                    <h4>No Courses Available</h4>
+                    <p>Courses will appear here when available.</p>
                 </div>
 
-                <a href="{{ url_for('mock_course_subjects', course_id=course.id) }}"
-                   class="course-open-btn">
-                    Explore Course →
-                </a>
+                {% endfor %}
 
-            </article>
-            {% endfor %}
+            </div>
+
+        </section>
+
+
+        <!-- MY CREATED TESTS - HIDDEN BY DEFAULT -->
+
+        <section class="md-section">
+
+            <div class="md-section-head">
+
+                <div>
+                    <h3>
+                        <i class="fa-solid fa-file-circle-check"
+                           style="color:#655bea"></i>
+                        My Created Tests
+                    </h3>
+
+                    <p>
+                        Your created mock tests are hidden until you open them.
+                    </p>
+                </div>
+
+                <button
+                        type="button"
+                        class="md-toggle-btn"
+                        id="createdTestsToggle"
+                        onclick="toggleCreatedTests()">
+
+                    <i class="fa-solid fa-eye"></i>
+                    <span id="toggleText">Show Created Tests</span>
+
+                </button>
+
+            </div>
+
+
+            <div class="md-created-content" id="createdTestsContent">
+
+                <div class="md-grid">
+
+                    {% for test in created_tests %}
+
+                    <div class="md-card md-created-test">
+
+                        <div class="md-test-top">
+
+                            <div class="md-card-icon">
+                                <i class="fa-solid fa-clipboard-check"></i>
+                            </div>
+
+                            {% if test.display_status == 'Ended' %}
+
+                            <span class="md-status status-ended">
+                                ENDED
+                            </span>
+
+                            {% elif test.display_status == 'In Progress' %}
+
+                            <span class="md-status status-published">
+                                IN PROGRESS
+                            </span>
+
+                            {% else %}
+
+                            <span class="md-status status-other">
+                                WAITING
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <h4>{{ test.title }}</h4>
+
+                        <p class="md-test-description">
+                            {{ test.description or 'No description available.' }}
+                        </p>
+
+                        <div class="md-test-details">
+
+                        <span>
+                            <i class="fa-solid fa-circle-question"></i>
+                            {{ test.question_count }} Questions
+                        </span>
+
+                            <span>
+                            <i class="fa-solid fa-clock"></i>
+                            {{ test.duration_minutes }} Minutes
+                        </span>
+
+                            <span>
+                            <i class="fa-solid fa-users"></i>
+                            {{ test.participant_count }} Participants
+                        </span>
+
+                        </div>
+
+                        <a href="{{ url_for('mock_test_invite',share_token=test.share_token) }}"
+                           class="md-link">
+
+                            Manage Test
+                            <i class="fa-solid fa-arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="md-empty">
+
+                        <i class="fa-solid fa-folder-open"></i>
+
+                        <h4>No Tests Created Yet</h4>
+
+                        <p>Create your first custom mock test.</p>
+
+                        <br>
+
+                        <a href="{{ url_for('create_mock_test') }}"
+                           class="md-btn md-primary">
+
+                            <i class="fa-solid fa-plus"></i>
+                            Create Your First Test
+
+                        </a>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <div class="md-footer">
+            PlacementPro Mock Test Center · Learn · Practice · Improve
         </div>
 
-        <div class="no-courses" id="noCourses">
-            No matching courses found. Try another search.
-        </div>
-    </section>
-
+    </div>
 </div>
 
+
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const searchInput = document.getElementById("courseSearch");
-        const courseCards = Array.from(document.querySelectorAll(".course-card"));
-        const filterButtons = document.querySelectorAll(".category-filter");
-        const noCourses = document.getElementById("noCourses");
 
-        let activeFilter = "all";
+    function filterCourses() {
 
-        function filterCourses() {
-            const search = searchInput.value.trim().toLowerCase();
-            let visibleCount = 0;
+        const input = document.getElementById("courseSearch");
+        const value = input.value.toLowerCase().trim();
 
-            courseCards.forEach(function (card) {
-                const name = card.dataset.name || "";
-                const level = card.dataset.level || "";
-                const group = card.dataset.group || "";
+        document.querySelectorAll(".course-item").forEach(card => {
 
-                const matchesSearch =
-                    name.includes(search) ||
-                    level.includes(search) ||
-                    group.includes(search);
+            const name = card.dataset.name || "";
 
-                let matchesFilter = true;
+            card.style.display = name.includes(value) ? "" : "none";
 
-                if (activeFilter === "school") {
-                    matchesFilter = level.includes("school") || group.includes("school");
-                } else if (activeFilter === "college") {
-                    matchesFilter = level.includes("college") || group.includes("college");
-                } else if (activeFilter === "it") {
-                    matchesFilter =
-                        name.includes("computer") ||
-                        name.includes("programming") ||
-                        name.includes("python") ||
-                        name.includes("java") ||
-                        name.includes("information technology") ||
-                        group.includes("it");
-                }
-
-                const visible = matchesSearch && matchesFilter;
-                card.style.display = visible ? "" : "none";
-
-                if (visible) {
-                    visibleCount++;
-                }
-            });
-
-            noCourses.style.display = visibleCount === 0 ? "block" : "none";
-        }
-
-        searchInput.addEventListener("input", filterCourses);
-
-        filterButtons.forEach(function (button) {
-            button.addEventListener("click", function () {
-                filterButtons.forEach(function (item) {
-                    item.classList.remove("active");
-                });
-
-                button.classList.add("active");
-                activeFilter = button.dataset.filter;
-                filterCourses();
-            });
         });
 
-        filterCourses();
-    });
+    }
+
+
+    function toggleCreatedTests() {
+
+        const content = document.getElementById("createdTestsContent");
+        const button = document.getElementById("createdTestsToggle");
+        const text = document.getElementById("toggleText");
+
+        const isVisible = content.classList.toggle("show");
+
+        if (isVisible) {
+
+            text.textContent = "Hide Created Tests";
+
+            button.innerHTML =
+                '<i class="fa-solid fa-eye-slash"></i>' +
+                '<span id="toggleText">Hide Created Tests</span>';
+
+        } else {
+
+            text.textContent = "Show Created Tests";
+
+            button.innerHTML =
+                '<i class="fa-solid fa-eye"></i>' +
+                '<span id="toggleText">Show Created Tests</span>';
+
+        }
+
+    }
+
 </script>
 
 {% endblock %}

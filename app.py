@@ -10290,7 +10290,121 @@ def pricing():
 
     finally:
         conn.close()
+@app.route("/mock-tests/history")
+def mock_test_history():
 
+    if not mock_login_required():
+        return redirect(url_for("login"))
+
+    user_id = get_mock_user_id()
+
+    conn = None
+    cursor = None
+
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT
+                a.id AS attempt_id,
+                a.test_id,
+                a.total_questions,
+                a.attempted_questions,
+                a.correct_answers,
+                a.wrong_answers,
+                a.unanswered_questions,
+                a.obtained_marks,
+                a.total_marks,
+                a.percentage,
+                a.status,
+                a.submitted_at,
+                t.title AS test_title,
+                t.share_token
+            FROM mock_attempts a
+            INNER JOIN mock_test_catalog t
+                ON t.id = a.test_id
+            WHERE a.user_id = %s
+              AND a.status IN ('Submitted', 'Auto Submitted')
+            ORDER BY a.submitted_at DESC, a.id DESC
+        """, (user_id,))
+
+        history = cursor.fetchall()
+
+        return render_template(
+            "mock_test/mock_test_history.html",
+            history=history
+        )
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+
+        print("MOCK TEST HISTORY ERROR:", str(e))
+
+        return "Unable to load mock test history: " + str(e), 500
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if conn:
+            conn.close()
+
+@app.route("/available-courses")
+def available_courses():
+
+    if not mock_login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.execute("""
+            SELECT
+                c.id,
+                c.course_name,
+                c.education_level,
+                c.level_group,
+                COUNT(q.id) AS question_count
+
+            FROM mock_catalog_courses c
+
+            INNER JOIN mock_catalog_subjects s
+                ON s.course_id = c.id
+
+            INNER JOIN mock_question_bank q
+                ON q.subject_id = s.id
+                AND q.is_active = 1
+
+            WHERE c.is_active = 1
+
+            GROUP BY
+                c.id,
+                c.course_name,
+                c.education_level,
+                c.level_group
+
+            HAVING COUNT(q.id) > 0
+
+            ORDER BY c.sort_order, c.course_name
+        """)
+
+        courses = cursor.fetchall()
+
+        return render_template(
+            "mock_test/available_courses.html",
+            courses=courses
+        )
+
+    except Exception as e:
+        print("AVAILABLE COURSES ERROR:", e)
+        return "Unable to load available courses.", 500
+
+    finally:
+        cursor.close()
+        conn.close()
 if __name__ == "__main__":
     port = int(
         os.getenv(

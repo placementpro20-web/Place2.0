@@ -1,0 +1,310 @@
+{% extends 'mock_test/base.html' %}
+
+{% block mock_title %}Mock Test History{% endblock %}
+
+{% block mock_content %}
+
+<style>
+    .history-page {
+        max-width:1150px;
+        margin:auto;
+        padding:25px 15px 50px;
+    }
+
+    .history-header {
+        margin-bottom:25px;
+    }
+
+    .history-header h1 {
+        font-size:30px;
+        font-weight:800;
+        margin-bottom:8px;
+    }
+
+    .history-header p {
+        color:var(--text-secondary,#64748b);
+        font-size:13px;
+    }
+
+    .history-summary {
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:15px;
+        margin-bottom:25px;
+    }
+
+    .history-stat {
+        background:var(--card-bg,#fff);
+        border:1px solid var(--border-color,#e5e7eb);
+        border-radius:15px;
+        padding:20px;
+    }
+
+    .history-stat strong {
+        display:block;
+        font-size:25px;
+        font-weight:800;
+    }
+
+    .history-stat span {
+        color:var(--text-secondary,#64748b);
+        font-size:12px;
+    }
+
+    .history-card {
+        background:var(--card-bg,#fff);
+        border:1px solid var(--border-color,#e5e7eb);
+        padding:20px;
+        border-radius:15px;
+        margin-bottom:14px;
+        transition:.2s;
+    }
+
+    .history-card:hover {
+        transform:translateY(-3px);
+        box-shadow:0 10px 25px rgba(0,0,0,.06);
+    }
+
+    .history-top {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:12px;
+        flex-wrap:wrap;
+    }
+
+    .history-top h3 {
+        font-size:17px;
+        font-weight:800;
+        margin:0;
+    }
+
+    .history-badge {
+        background:#e6f8ee;
+        color:#15945a;
+        padding:7px 12px;
+        border-radius:30px;
+        font-size:10px;
+        font-weight:800;
+    }
+
+    .history-details {
+        display:grid;
+        grid-template-columns:repeat(4,1fr);
+        gap:12px;
+        margin:20px 0;
+    }
+
+    .history-detail {
+        background:var(--input-bg,#f7f8fc);
+        padding:13px;
+        border-radius:10px;
+    }
+
+    .history-detail small {
+        display:block;
+        color:var(--text-secondary,#64748b);
+        font-size:10px;
+        margin-bottom:6px;
+    }
+
+    .history-detail strong {
+        font-size:16px;
+        font-weight:800;
+    }
+
+    .history-footer {
+        border-top:1px solid var(--border-color,#e5e7eb);
+        padding-top:14px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:10px;
+        font-size:12px;
+    }
+
+    .history-btn {
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        padding:10px 15px;
+        background:#554bd5;
+        color:white;
+        border-radius:9px;
+        text-decoration:none;
+        font-size:11px;
+        font-weight:800;
+    }
+
+    .history-btn:hover {
+        color:white;
+        background:#4036b8;
+    }
+
+    .history-empty {
+        text-align:center;
+        padding:55px 20px;
+        background:var(--card-bg,#fff);
+        border:1px dashed var(--border-color,#cbd5e1);
+        border-radius:16px;
+    }
+
+    .history-empty i {
+        font-size:40px;
+        color:#655bea;
+        margin-bottom:15px;
+    }
+
+    @media(max-width:700px) {
+        .history-summary {
+            grid-template-columns:1fr;
+        }
+
+        .history-details {
+            grid-template-columns:repeat(2,1fr);
+        }
+
+        .history-header h1 {
+            font-size:25px;
+        }
+    }
+</style>
+
+
+<div class="history-page">
+
+    <div class="history-header">
+        <h1>
+            <i class="fa-solid fa-clock-rotate-left"
+               style="color:#655bea"></i>
+            Mock Test History
+        </h1>
+
+        <p>Track your previous mock test attempts and results.</p>
+    </div>
+
+
+    {% set ns = namespace(total=0, marks=0) %}
+
+    {% for item in history %}
+    {% set ns.total = ns.total + 1 %}
+    {% set ns.marks = ns.marks + (item.obtained_marks or 0)|float %}
+    {% endfor %}
+
+
+    <div class="history-summary">
+
+        <div class="history-stat">
+            <strong>{{ ns.total }}</strong>
+            <span>Completed Tests</span>
+        </div>
+
+        <div class="history-stat">
+            <strong>
+                {{ (ns.marks / ns.total)|round(2) if ns.total else 0 }}
+            </strong>
+            <span>Average Obtained Marks</span>
+        </div>
+
+        <div class="history-stat">
+            <strong>
+                {% if ns.total %}
+                {{ (
+                history|sum(attribute='percentage') / ns.total
+                )|round(2) }}%
+                {% else %}
+                0%
+                {% endif %}
+            </strong>
+            <span>Average Percentage</span>
+        </div>
+
+    </div>
+
+
+    {% for item in history %}
+
+    <div class="history-card">
+
+        <div class="history-top">
+
+            <h3>{{ item.test_title }}</h3>
+
+            <span class="history-badge">
+                <i class="fa-solid fa-circle-check"></i>
+                {{ item.status }}
+            </span>
+
+        </div>
+
+
+        <div class="history-details">
+
+            <div class="history-detail">
+                <small>Total Marks</small>
+                <strong>{{ item.total_marks or 0 }}</strong>
+            </div>
+
+            <div class="history-detail">
+                <small>Obtained Marks</small>
+                <strong>{{ item.obtained_marks or 0 }}</strong>
+            </div>
+
+            <div class="history-detail">
+                <small>Correct Answers</small>
+                <strong>{{ item.correct_answers or 0 }}</strong>
+            </div>
+
+            <div class="history-detail">
+                <small>Percentage</small>
+                <strong>{{ item.percentage or 0 }}%</strong>
+            </div>
+
+        </div>
+
+
+        <div class="history-footer">
+
+            <span>
+                <i class="fa-regular fa-calendar"></i>
+
+                {{ item.submitted_at or 'Date unavailable' }}
+            </span>
+
+            <a href="{{ url_for('mock_test_result', attempt_id=item.attempt_id) }}"
+               class="history-btn">
+
+                View Result
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="history-empty">
+
+        <i class="fa-solid fa-folder-open"></i>
+
+        <h3>No Test History Found</h3>
+
+        <p>Your submitted mock tests will appear here.</p>
+
+        <a href="{{ url_for('mock_test_dashboard') }}"
+           class="history-btn">
+
+            Explore Mock Tests
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

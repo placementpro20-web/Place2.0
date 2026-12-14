@@ -1,0 +1,224 @@
+{% extends 'mock_test/base.html' %}
+
+{% block mock_title %}Available Courses{% endblock %}
+
+{% block mock_content %}
+
+<style>
+    .available-wrapper {
+        max-width: 1200px;
+        margin: auto;
+        padding: 30px 18px;
+    }
+
+    .available-header {
+        background: linear-gradient(135deg, #655bea, #312e81);
+        color: white;
+        padding: 35px;
+        border-radius: 22px;
+        margin-bottom: 30px;
+    }
+
+    .available-header h2 {
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .available-header p {
+        margin: 0;
+        opacity: .85;
+    }
+
+    .available-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+
+    .available-search {
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .available-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 22px;
+    }
+
+    .available-card {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 18px;
+        padding: 24px;
+        transition: .25s;
+        box-shadow: 0 5px 20px rgba(0,0,0,.04);
+    }
+
+    .available-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0,0,0,.10);
+    }
+
+    .available-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 15px;
+        background: #eeedff;
+        color: #655bea;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        margin-bottom: 18px;
+    }
+
+    .available-card h4 {
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .available-meta {
+        color: #777;
+        font-size: 13px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .question-badge {
+        margin: 18px 0;
+        padding: 12px;
+        background: #f1efff;
+        color: #655bea;
+        border-radius: 12px;
+        font-weight: 700;
+    }
+
+    .available-link {
+        display: block;
+        text-align: center;
+        background: #655bea;
+        color: white;
+        padding: 12px;
+        border-radius: 11px;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .available-link:hover {
+        background: #4940bd;
+        color: white;
+    }
+
+    .available-empty {
+        text-align: center;
+        padding: 50px 20px;
+        color: #777;
+        grid-column: 1 / -1;
+    }
+
+</style>
+
+<div class="available-wrapper">
+
+    <div class="available-header">
+        <h2>
+            <i class="fa-solid fa-graduation-cap"></i>
+            Available Courses
+        </h2>
+
+        <p>
+            Explore courses with available practice questions.
+        </p>
+    </div>
+
+    <div class="available-toolbar">
+
+        <div>
+            <h4>Explore Your Learning</h4>
+            <small>{{ courses|length }} courses available</small>
+        </div>
+
+        <input
+                type="search"
+                id="courseSearch"
+                class="available-search"
+                placeholder="Search courses..."
+                oninput="filterAvailableCourses()">
+
+    </div>
+
+    <div class="available-grid" id="availableGrid">
+
+        {% for course in courses %}
+
+        <div class="available-card course-item"
+             data-name="{{ course.course_name|lower }}">
+
+            <div class="available-icon">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+
+            <h4>{{ course.course_name }}</h4>
+
+            <div class="available-meta">
+                <span>{{ course.education_level or 'General' }}</span>
+                <span>{{ course.level_group or 'All Levels' }}</span>
+            </div>
+
+            <div class="question-badge">
+                <i class="fa-solid fa-circle-question"></i>
+                {{ course.question_count }} Questions Available
+            </div>
+
+            <a href="{{ url_for(
+                'mock_course_subjects',
+                course_id=course.id
+            ) }}" class="available-link">
+
+                Explore Subjects
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+        {% else %}
+
+        <div class="available-empty">
+            <i class="fa-solid fa-book-open fa-3x"></i>
+            <h4>No Courses Available</h4>
+            <p>Currently no courses have active questions.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<script>
+    function filterAvailableCourses() {
+
+        const value = document
+            .getElementById("courseSearch")
+            .value.toLowerCase().trim();
+
+        document.querySelectorAll(".course-item").forEach(card => {
+
+            card.style.display =
+                card.dataset.name.includes(value) ? "" : "none";
+
+        });
+    }
+</script>
+
+{% endblock %}
