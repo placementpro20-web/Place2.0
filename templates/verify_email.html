@@ -1,0 +1,333 @@
+{% extends "layout.html" %}
+
+{% block title %}Verify Email | PlacementPro{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+
+<style>
+    .verify-page {
+        min-height: 85vh;
+        display: flex;
+        background: #f5f7ff;
+    }
+
+    .verify-left {
+        width: 48%;
+        padding: 70px 8%;
+        background: linear-gradient(145deg, #101a35, #243c83, #4361ee);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .verify-brand {
+        margin-bottom: 65px;
+    }
+
+    .verify-logo {
+        width: 65px;
+        height: 65px;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        background: rgba(255,255,255,.15);
+        border-radius: 18px;
+        margin-bottom: 22px;
+    }
+
+    .verify-brand h1 {
+        font-size: 34px;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .verify-brand p {
+        color: #d6defd;
+        line-height: 1.7;
+    }
+
+    .verify-features {
+        display: grid;
+        gap: 23px;
+    }
+
+    .verify-feature {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: #e8edff;
+        font-size: 15px;
+    }
+
+    .verify-feature i {
+        color: #73e6bd;
+        font-size: 20px;
+    }
+
+    .verify-right {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 20px;
+    }
+
+    .verify-card {
+        width: 100%;
+        max-width: 470px;
+        background: white;
+        padding: 42px;
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(30,45,100,.10);
+        border: 1px solid #edf0ff;
+    }
+
+    .verify-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 22px;
+        background: linear-gradient(135deg,#4361ee,#7958ef);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 25px rgba(67,97,238,.25);
+    }
+
+    .verify-card h2 {
+        font-weight: 800;
+        font-size: 27px;
+        color: #172044;
+        margin-bottom: 10px;
+    }
+
+    .verify-subtitle {
+        color: #858ba1;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 27px;
+    }
+
+    .verify-input {
+        width: 100%;
+        height: 65px;
+        border: 2px solid #e6eaf5;
+        border-radius: 13px;
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: 12px;
+        text-align: center;
+        color: #263568;
+        outline: none;
+        transition: .25s;
+    }
+
+    .verify-input:focus {
+        border-color: #4361ee;
+        box-shadow: 0 0 0 4px rgba(67,97,238,.10);
+    }
+
+    .verify-submit {
+        width: 100%;
+        padding: 15px;
+        margin-top: 23px;
+        background: linear-gradient(135deg,#4361ee,#7958ef);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        transition: .25s;
+    }
+
+    .verify-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(67,97,238,.25);
+    }
+
+    .verify-resend {
+        width: 100%;
+        margin-top: 14px;
+        padding: 13px;
+        border: 1px solid #e3e8ff;
+        background: #f6f7ff;
+        color: #4361ee;
+        border-radius: 12px;
+        font-weight: 700;
+    }
+
+    .verify-bottom {
+        text-align: center;
+        margin-top: 25px;
+        font-size: 13px;
+        color: #9298aa;
+    }
+
+    .verify-bottom a {
+        color: #4361ee;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .verify-security {
+        text-align: center;
+        border-top: 1px solid #edf0f5;
+        margin-top: 25px;
+        padding-top: 18px;
+        font-size: 12px;
+        color: #969caf;
+    }
+
+    @media(max-width:850px) {
+        .verify-left {
+            display: none;
+        }
+
+        .verify-page {
+            min-height: 80vh;
+        }
+    }
+
+    @media(max-width:480px) {
+        .verify-card {
+            padding: 30px 22px;
+        }
+
+        .verify-card h2 {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="verify-page">
+
+    <div class="verify-left">
+
+        <div class="verify-brand">
+            <div class="verify-logo">🎓</div>
+            <h1>PlacementPro</h1>
+            <p>
+                Build Your Skills • Get Placed •
+                Achieve Your Dream Career
+            </p>
+        </div>
+
+        <div class="verify-features">
+            <div class="verify-feature">
+                <i class="fas fa-circle-check"></i>
+                Secure Email Verification
+            </div>
+
+            <div class="verify-feature">
+                <i class="fas fa-circle-check"></i>
+                Protected Student Accounts
+            </div>
+
+            <div class="verify-feature">
+                <i class="fas fa-circle-check"></i>
+                Smart Placement Preparation
+            </div>
+
+            <div class="verify-feature">
+                <i class="fas fa-circle-check"></i>
+                Learn, Practice & Grow
+            </div>
+        </div>
+
+    </div>
+
+    <div class="verify-right">
+
+        <div class="verify-card">
+
+            <div class="verify-icon">
+                <i class="fas fa-envelope-open-text"></i>
+            </div>
+
+            <h2>Verify Your Email</h2>
+
+            <p class="verify-subtitle">
+                You're almost there! Enter the 6-digit
+                verification code sent to your email address.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} rounded-3">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('verify_signup_email') }}"
+                  method="POST">
+
+                <label for="otp" class="form-label fw-bold mb-3">
+                    Email Verification Code
+                </label>
+
+                <input
+                        type="text"
+                        id="otp"
+                        name="otp"
+                        class="verify-input"
+                        placeholder="000000"
+                        inputmode="numeric"
+                        pattern="[0-9]{6}"
+                        minlength="6"
+                        maxlength="6"
+                        autocomplete="one-time-code"
+                        required
+                        autofocus
+                >
+
+                <button type="submit" class="verify-submit">
+                    <i class="fas fa-shield-check me-2"></i>
+                    Verify Email &amp; Create Account
+                </button>
+
+            </form>
+
+            <form action="{{ url_for('resend_signup_otp') }}"
+                  method="POST">
+
+                <button type="submit" class="verify-resend">
+                    <i class="fas fa-rotate me-2"></i>
+                    Resend Verification Code
+                </button>
+
+            </form>
+
+            <div class="verify-bottom">
+                Wrong email?
+                <a href="{{ url_for('signup') }}">Go back to signup</a>
+            </div>
+
+            <div class="verify-security">
+                <i class="fas fa-lock me-1"></i>
+                Your account verification is protected.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const otp = document.getElementById("otp");
+
+        otp.addEventListener("input", function () {
+            this.value = this.value.replace(/\D/g, "").slice(0, 6);
+        });
+    });
+</script>
+
+{% endblock %}

@@ -863,6 +863,7 @@
     </style>
 
     {% block css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
 </head>
 
 <body>
@@ -902,7 +903,7 @@
                 Mock Tests
             </a>
 
-            <a href="/coding" class="portal-nav-link" data-path="/coding">
+            <a href="{{ url_for('coding_practice') }}">
                 <i class="fa-solid fa-code"></i>
                 Coding Practice
             </a>
@@ -1063,7 +1064,7 @@
             <i class="fa-solid fa-house"></i>
             Dashboard
         </a>
-        <a href="/coding" data-path="/coding">
+        <a href="{{ url_for('coding_practice') }}" data-path="/coding_practice">
             <i class="fa-solid fa-code"></i>
             Coding Practice
         </a>
@@ -1192,8 +1193,7 @@
         <div class="footer-column">
             <h4>Preparation</h4>
             <a href="{{ url_for('mock_test_dashboard') }}">Mock Tests</a>
-            <a href="/coding">Coding Practice</a>
-            <a href="/interview_questions">Interview Questions</a>
+            <a href="{{ url_for('coding_practice') }}">Coding Practice</a>            <a href="/interview_questions">Interview Questions</a>
             <a href="/communication">Communication</a>
             <a href="/notifications">Notifications</a>
         </div>

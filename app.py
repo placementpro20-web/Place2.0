@@ -17,10 +17,15 @@ from dotenv import load_dotenv
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+from itsdangerous import URLSafeTimedSerializer, BadSignature
 from datetime import timedelta
 from functools import wraps
 import pymysql
 import secrets
+import re
+import hashlib
+import smtplib
+from email.message import EmailMessage
 import math
 import os
 import json
@@ -41,6 +46,12 @@ from reportlab.platypus import (
     Spacer
 )
 from reportlab.lib.styles import getSampleStyleSheet
+
+
+try:
+    from advanced_coding import create_advanced_coding_blueprint
+except ImportError:
+    create_advanced_coding_blueprint = None
 load_dotenv()
 app = Flask(__name__)
 bcrypt = Bcrypt(app)
@@ -64,7 +75,7 @@ app.config.update(
     SESSION_COOKIE_SECURE=True,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
     PREFERRED_URL_SCHEME="https"
 )
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -92,16 +103,16 @@ app.config.update(
     SESSION_COOKIE_SECURE=IS_RENDER,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
     PREFERRED_URL_SCHEME="https" if IS_RENDER else "http"
 )
 
-# ---------------------------------------------------------------------------
-# SECURITY HARDENING
-# ---------------------------------------------------------------------------
-# Keep request bodies bounded to reduce memory-exhaustion attacks.
+
+
+
+
 app.config.update(
-    MAX_CONTENT_LENGTH=16 * 1024 * 1024,  # 16 MB; adjust for legitimate uploads
+    MAX_CONTENT_LENGTH=16 * 1024 * 1024,
     SESSION_REFRESH_EACH_REQUEST=True,
 )
 
@@ -115,15 +126,15 @@ def add_security_headers(response):
         "Permissions-Policy",
         "camera=(), microphone=(), geolocation=()"
     )
-    # Add a strict Content-Security-Policy only after checking every
-    # template's scripts/styles and external asset origins. A generic policy
-    # can break existing inline scripts and third-party assets.
+
+
+
     if IS_RENDER:
         response.headers.setdefault(
             "Strict-Transport-Security",
             "max-age=31536000; includeSubDomains"
         )
-    # Prevent browsers and shared proxies from caching account pages.
+
     if session.get("user_id"):
         response.headers.setdefault("Cache-Control", "no-store")
         response.headers.setdefault("Pragma", "no-cache")
@@ -425,15 +436,23 @@ def google_callback():
             user_id = cur.lastrowid
             user_name = name
         conn.commit()
-        session.clear()
-        session.permanent = True
-        session["user_id"] = user_id
-        session["name"] = user_name
-        session["email"] = email
-        session["profile_pic"] = picture
-        session["login_provider"] = "google"
-        app.logger.info("GOOGLE LOGIN SUCCESS: %s", email)
-        return redirect(url_for("dashboard"))
+
+        # Reload the complete row so both existing and newly-created Google
+        # accounts use the same session setup.
+        cur.execute("SELECT * FROM users WHERE id = %s LIMIT 1", (user_id,))
+        user = cur.fetchone()
+        if not user:
+            raise RuntimeError("Google account was saved but could not be reloaded.")
+
+        role = str(user.get("role") or "student").strip().lower()
+        set_user_session(user, provider="google")
+
+        flash("Sign in successful. Welcome back!", "success")
+
+        response = redirect(
+            url_for("admin_dashboard" if role == "admin" else "dashboard")
+        )
+        return remember_trusted_device(response, user)
     except Exception as e:
         app.logger.exception("GOOGLE LOGIN ERROR: %s", e)
         if conn:
@@ -459,185 +478,462 @@ def google_callback():
             except Exception:
                 pass
 
+def send_signup_otp_email(recipient_email, recipient_name, otp):
+    """Send a one-time signup verification code using SMTP credentials from .env."""
+    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
+    smtp_security = os.getenv("SMTP_SECURITY", "starttls").strip().lower()
+
+    if not smtp_user or not smtp_password:
+        raise RuntimeError("SMTP_USER and SMTP_PASSWORD must be configured.")
+    recipient_email = str(recipient_email or "").strip().lower()
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", recipient_email):
+        raise ValueError("A valid recipient email address is required.")
+
+    message = EmailMessage()
+    message["Subject"] = "Verify your PlacementPro email address"
+    message["From"] = os.getenv("MAIL_FROM", smtp_user).strip()
+    message["To"] = recipient_email
+    message.set_content(
+        f"""Hello {recipient_name},
+
+Your PlacementPro email verification code is: {otp}
+
+This code expires in 5 minutes. You have up to 5 attempts.
+If you did not request a PlacementPro account, you can ignore this email.
+
+PlacementPro Team
+"""
+    )
+
+    if smtp_security == "ssl":
+        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as server:
+            server.login(smtp_user, smtp_password)
+            server.send_message(message, from_addr=smtp_user, to_addrs=[recipient_email])
+    else:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
+            server.ehlo()
+            if smtp_security == "starttls":
+                server.starttls()
+                server.ehlo()
+            server.login(smtp_user, smtp_password)
+            server.send_message(message, from_addr=smtp_user, to_addrs=[recipient_email])
+
+
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
-    if request.method == 'POST':
-        name = request.form.get('name', '').strip()
-        email = request.form.get('email', '').strip().lower()
-        password = request.form.get('password', '')
-        confirm_password = request.form.get('confirm_password', '')
-        if not name or not email or not password or not confirm_password:
-            flash("Please fill all fields.")
-            return redirect(url_for('signup'))
-        if password != confirm_password:
-            flash("Passwords do not match!")
-            return redirect(url_for('signup'))
-        if len(password) < 12:
-            flash("Password must be at least 12 characters long.", "warning")
-            return redirect(url_for('signup'))
-        if not any(ch.islower() for ch in password) or not any(ch.isupper() for ch in password) or not any(ch.isdigit() for ch in password):
-            flash("Use at least one uppercase letter, one lowercase letter, and one number.", "warning")
-            return redirect(url_for('signup'))
-        conn = None
-        cursor = None
-        try:
-            conn = get_db_connection()
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT id, name, email, password FROM users WHERE email = %s",
-                (email,)
-            )
-            existing_user = cursor.fetchone()
-            if existing_user:
-                flash("Email already registered. Please login.")
-                return redirect(url_for('login'))
-            hashed_password = bcrypt.generate_password_hash(password).decode("utf-8")
-            cursor.execute(
-                """
-                INSERT INTO users (name, email, password)
-                VALUES (%s, %s, %s)
-                """,
-                (name, email, hashed_password)
-            )
-            conn.commit()
-            flash("Account created successfully! Please login.", "success")
+    if request.method == 'GET':
+        return render_template('signup.html')
+
+    name = request.form.get('name', '').strip()
+    email = request.form.get('email', '').strip().lower()
+    if not name or not email:
+        flash("Please enter your full name and email address.", "warning")
+        return redirect(url_for('signup'))
+    if len(name) > 120 or len(email) > 254 or not re.fullmatch(
+        r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", email
+    ):
+        flash("Please enter valid name and email details.", "warning")
+        return redirect(url_for('signup'))
+
+    conn = cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("SELECT id FROM users WHERE LOWER(email)=%s LIMIT 1", (email,))
+        if cursor.fetchone():
+            flash("This email is already registered. Please sign in.", "warning")
             return redirect(url_for('login'))
-        except pymysql.err.IntegrityError:
-            if conn:
-                conn.rollback()
-            flash("Email already registered. Please login.")
-            return redirect(url_for('login'))
-        except Exception as e:
-            if conn:
-                conn.rollback()
-            print("SIGNUP ERROR:", e)
-            flash("Something went wrong. Please try again.")
-            return redirect(url_for('signup'))
-        finally:
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
-    return render_template('signup.html')
+
+        otp = f"{secrets.randbelow(1_000_000):06d}"
+        otp_hash = hashlib.sha256(otp.encode()).hexdigest()
+        # Keep the existing users/pending table schema; this random hash is never used for login.
+        internal_hash = bcrypt.generate_password_hash(secrets.token_urlsafe(48)).decode()
+        cursor.execute("""
+            INSERT INTO pending_email_verifications
+                (name,email,password_hash,otp_hash,expires_at,attempts,last_sent_at)
+            VALUES (%s,%s,%s,%s,DATE_ADD(NOW(),INTERVAL 5 MINUTE),0,NOW())
+            ON DUPLICATE KEY UPDATE name=VALUES(name), password_hash=VALUES(password_hash),
+                otp_hash=VALUES(otp_hash), expires_at=VALUES(expires_at), attempts=0,last_sent_at=NOW()
+        """, (name,email,internal_hash,otp_hash))
+        conn.commit()
+        send_signup_otp_email(email, name, otp)
+        session["pending_signup_email"] = email
+        flash("A 6-digit verification code has been sent to your email.", "success")
+        return redirect(url_for("verify_signup_email"))
+    except Exception:
+        if conn: conn.rollback()
+        app.logger.exception("SIGNUP OTP SEND ERROR")
+        flash("Unable to send verification code. Check SMTP settings and try again.", "danger")
+        return redirect(url_for('signup'))
+    finally:
+        if cursor: cursor.close()
+        if conn: conn.close()
+
+
+@app.route("/signup/verify-email", methods=["GET", "POST"])
+def verify_signup_email():
+    email = session.get("pending_signup_email")
+    if not email:
+        flash("Please start signup first.", "warning")
+        return redirect(url_for("signup"))
+    if request.method == "GET":
+        return render_template("verify_email.html", email=email)
+    otp = request.form.get("otp", "").strip()
+    if not re.fullmatch(r"\d{6}", otp):
+        flash("Enter the 6-digit verification code.", "warning")
+        return redirect(url_for("verify_signup_email"))
+
+    conn = cursor = None
+    try:
+        conn = get_db_connection(); cursor = conn.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("""SELECT id,name,email,password_hash,otp_hash,expires_at,attempts
+                          FROM pending_email_verifications WHERE email=%s LIMIT 1""", (email,))
+        pending = cursor.fetchone()
+        if not pending:
+            session.pop("pending_signup_email", None)
+            flash("Signup verification expired. Please register again.", "warning")
+            return redirect(url_for("signup"))
+        cursor.execute("SELECT NOW() AS now_time")
+        if pending["expires_at"] <= cursor.fetchone()["now_time"]:
+            cursor.execute("DELETE FROM pending_email_verifications WHERE id=%s", (pending["id"],)); conn.commit()
+            session.pop("pending_signup_email", None)
+            flash("Code expired. Please sign up again.", "warning")
+            return redirect(url_for("signup"))
+        if int(pending["attempts"] or 0) >= 5:
+            flash("Too many attempts. Please resend the code.", "danger")
+            return redirect(url_for("verify_signup_email"))
+        submitted = hashlib.sha256(otp.encode()).hexdigest()
+        if not secrets.compare_digest(submitted, pending["otp_hash"]):
+            cursor.execute("UPDATE pending_email_verifications SET attempts=attempts+1 WHERE id=%s", (pending["id"],)); conn.commit()
+            flash("Incorrect verification code.", "danger")
+            return redirect(url_for("verify_signup_email"))
+
+        cursor.execute("SELECT id FROM users WHERE LOWER(email)=%s LIMIT 1", (email,))
+        if cursor.fetchone():
+            cursor.execute("DELETE FROM pending_email_verifications WHERE id=%s", (pending["id"],)); conn.commit()
+            session.pop("pending_signup_email", None)
+            flash("Email already registered. Please sign in.", "warning")
+            return redirect(url_for("login"))
+        cursor.execute("""INSERT INTO users(name,email,password,email_verified,login_provider)
+                          VALUES(%s,%s,%s,1,'email')""",
+                       (pending["name"], pending["email"], pending["password_hash"]))
+        new_id = cursor.lastrowid
+        cursor.execute("SELECT * FROM users WHERE id=%s LIMIT 1", (new_id,))
+        new_user = cursor.fetchone()
+        if not new_user:
+            raise RuntimeError("New account was created but could not be reloaded.")
+
+        cursor.execute("DELETE FROM pending_email_verifications WHERE id=%s", (pending["id"],))
+        conn.commit()
+        set_user_session(new_user, provider="email")
+        flash("Email verified! Your account is ready.", "success")
+        return redirect(url_for("dashboard"))
+    except pymysql.err.IntegrityError:
+        if conn: conn.rollback()
+        flash("This email is already registered. Please sign in.", "warning")
+        return redirect(url_for("login"))
+    except Exception:
+        if conn: conn.rollback()
+        app.logger.exception("SIGNUP OTP VERIFICATION ERROR")
+        flash("Verification failed. Please try again.", "danger")
+        return redirect(url_for("verify_signup_email"))
+    finally:
+        if cursor: cursor.close()
+        if conn: conn.close()
+
+
+@app.route("/signup/resend-otp", methods=["POST"])
+def resend_signup_otp():
+    email = session.get("pending_signup_email")
+    if not email:
+        flash("Please start signup again.", "warning")
+        return redirect(url_for("signup"))
+    conn = cursor = None
+    try:
+        conn = get_db_connection(); cursor = conn.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("SELECT name,last_sent_at FROM pending_email_verifications WHERE email=%s LIMIT 1", (email,))
+        pending = cursor.fetchone()
+        if not pending:
+            session.pop("pending_signup_email", None); return redirect(url_for("signup"))
+        cursor.execute("SELECT TIMESTAMPDIFF(SECOND,last_sent_at,NOW()) AS elapsed")
+        elapsed = int(cursor.fetchone()["elapsed"] or 0)
+        if elapsed < 60:
+            flash(f"Wait {60-elapsed} seconds before requesting another code.", "warning")
+            return redirect(url_for("verify_signup_email"))
+        otp = f"{secrets.randbelow(1_000_000):06d}"
+        cursor.execute("""UPDATE pending_email_verifications SET otp_hash=%s,
+            expires_at=DATE_ADD(NOW(),INTERVAL 5 MINUTE),attempts=0,last_sent_at=NOW() WHERE email=%s""",
+            (hashlib.sha256(otp.encode()).hexdigest(), email))
+        conn.commit(); send_signup_otp_email(email, pending["name"], otp)
+        flash("A new verification code has been sent.", "success")
+    except Exception:
+        if conn: conn.rollback()
+        app.logger.exception("RESEND SIGNUP OTP ERROR")
+        flash("Could not resend the code. Try again.", "danger")
+    finally:
+        if cursor: cursor.close()
+        if conn: conn.close()
+    return redirect(url_for("verify_signup_email"))
+
+
+def send_login_otp_email(recipient_email, recipient_name, otp):
+    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
+    smtp_security = os.getenv("SMTP_SECURITY", "starttls").strip().lower()
+    if not smtp_user or not smtp_password:
+        raise RuntimeError("SMTP_USER and SMTP_PASSWORD must be configured.")
+    recipient_email = str(recipient_email or "").strip().lower()
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", recipient_email):
+        raise ValueError("A valid recipient email address is required.")
+    msg = EmailMessage()
+    msg["Subject"] = "Your PlacementPro sign-in code"
+    msg["From"] = os.getenv("MAIL_FROM", smtp_user).strip()
+    msg["To"] = recipient_email
+    msg.set_content(f"Hello {recipient_name},\n\nYour PlacementPro sign-in code is {otp}. It expires in 5 minutes and allows up to 5 attempts. If you did not request it, ignore this email.\n\nPlacementPro Team")
+    if smtp_security == "ssl":
+        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as server:
+            server.login(smtp_user, smtp_password); server.send_message(msg, from_addr=smtp_user, to_addrs=[recipient_email])
+    else:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
+            server.ehlo()
+            if smtp_security == "starttls": server.starttls(); server.ehlo()
+            server.login(smtp_user, smtp_password); server.send_message(msg, from_addr=smtp_user, to_addrs=[recipient_email])
+
+# ==========================================
+# TRUSTED DEVICE - 30 DAYS
+# ==========================================
+
+TRUSTED_DEVICE_COOKIE = "placementpro_trusted_device"
+TRUSTED_DEVICE_DAYS = 30
+
+
+def get_trusted_serializer():
+    return URLSafeTimedSerializer(
+        app.secret_key,
+        salt="placementpro-trusted-device"
+    )
+
+
+def set_user_session(user, provider=None):
+    """Create a consistent authenticated session for every login method."""
+    session.clear()
+    session.permanent = True
+
+    user_name = user.get("name") or ""
+    user_email = (user.get("email") or "").strip()
+
+    session["user_id"] = user["id"]
+
+    # Keep both key styles because older templates/routes use both.
+    session["user_name"] = user_name
+    session["name"] = user_name
+    session["user_email"] = user_email
+    session["email"] = user_email
+
+    session["role"] = str(user.get("role") or "student").strip().lower()
+    session["profile_pic"] = user.get("profile_pic") or ""
+    session["login_provider"] = (
+        provider or user.get("login_provider") or "email"
+    ).strip().lower()
+
+
+def check_trusted_device(user):
+
+    token = request.cookies.get(TRUSTED_DEVICE_COOKIE)
+
+    if not token:
+        return False
+
+    try:
+        data = get_trusted_serializer().loads(
+            token,
+            max_age=TRUSTED_DEVICE_DAYS * 24 * 60 * 60
+        )
+
+        return (
+            str(data.get("user_id")) == str(user["id"])
+            and data.get("email") == str(user.get("email") or "").strip().lower()
+        )
+
+    except BadSignature:
+        return False
+
+
+def remember_trusted_device(response, user):
+
+    token = get_trusted_serializer().dumps({
+        "user_id": user["id"],
+        "email": str(user.get("email") or "").strip().lower()
+    })
+
+    response.set_cookie(
+        TRUSTED_DEVICE_COOKIE,
+        token,
+        max_age=TRUSTED_DEVICE_DAYS * 24 * 60 * 60,
+        httponly=True,
+        secure=IS_RENDER,
+        samesite="Lax",
+        path="/"
+    )
+
+    return response
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("user_id"):
-        current_role = str(
-            session.get("role", "student")
-        ).strip().lower()
-        if current_role == "admin":
-            return redirect(url_for("admin_dashboard"))
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("admin_dashboard" if session.get("role") == "admin" else "dashboard"))
     if request.method == "GET":
         return render_template("login.html")
-    conn = None
-    cursor = None
+    email = request.form.get("email", "").strip().lower()
+    selected_role = request.form.get("role", "student").strip().lower()
+    if not email or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or selected_role not in ("student", "admin"):
+        flash("Enter a valid email and select your account type.", "warning")
+        return redirect(url_for("login"))
+    conn = cursor = None
     try:
-        email = request.form.get(
-            "email", ""
-        ).strip().lower()
-        password = request.form.get(
-            "password", ""
-        )
-        selected_role = request.form.get(
-            "role", ""
-        ).strip().lower()
-        remember = (
-            request.form.get("remember") == "on"
-        )
-        if not email or not password:
-            flash(
-                "Please enter email and password.",
-                "warning"
-            )
-            return redirect(url_for("login"))
-        if selected_role not in ("student", "admin"):
-            flash(
-                "Please select Student or Admin.",
-                "warning"
-            )
-            return redirect(url_for("login"))
-        conn = get_db_connection()
-        cursor = conn.cursor(
-            pymysql.cursors.DictCursor
-        )
-        cursor.execute("""
-            SELECT
-                id,
-                name,
-                email,
-                password,
-                role
-            FROM users
-            WHERE LOWER(email) = %s
-            LIMIT 1
-        """, (email,))
+        conn = get_db_connection(); cursor = conn.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("""SELECT id,name,email,role,email_verified FROM users
+                          WHERE LOWER(email)=%s LIMIT 1""", (email,))
         user = cursor.fetchone()
         if not user:
-            flash(
-                "Invalid email or password.",
-                "danger"
-            )
+            flash("No account found with this email. Please sign up first.", "warning")
             return redirect(url_for("login"))
-        if not bcrypt.check_password_hash(
-            user["password"],
-            password
-        ):
-            flash(
-                "Invalid email or password.",
-                "danger"
-            )
+        role = str(user.get("role") or "student").strip().lower()
+        if role != selected_role:
+            flash("Selected account type does not match this account.", "danger")
             return redirect(url_for("login"))
-        user_role = str(
-            user.get("role") or "student"
-        ).strip().lower()
-        if user_role not in ("student", "admin"):
-            flash(
-                "Your account has an invalid role. Contact administrator.",
-                "danger"
-            )
+        if int(user.get("email_verified") or 0) != 1:
+            flash("Verify your email before signing in.", "warning")
             return redirect(url_for("login"))
-        if selected_role != user_role:
-            flash(
-                "Selected account type does not match your account.",
-                "danger"
-            )
-            return redirect(url_for("login"))
-        session.clear()
-        session["user_id"] = user["id"]
-        session["user_name"] = user["name"]
-        session["user_email"] = user["email"]
-        session["role"] = user_role
-        session.permanent = remember
-        if user_role == "admin":
-            flash(
-                "Welcome Admin! Login successful.",
-                "success"
-            )
+
+        if check_trusted_device(user):
+            set_user_session(user, provider="email")
+            flash("Welcome back! This browser is trusted.", "success")
             return redirect(
-                url_for("admin_dashboard")
+                url_for("admin_dashboard" if role == "admin" else "dashboard")
             )
-        flash(
-            "Login successful. Welcome back!",
-            "success"
-        )
-        return redirect(
-            url_for("dashboard")
-        )
+
+        cursor.execute("""CREATE TABLE IF NOT EXISTS login_email_verifications (
+            id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            email VARCHAR(254) NOT NULL UNIQUE,
+            otp_hash CHAR(64) NOT NULL,
+            expires_at DATETIME NOT NULL,
+            attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            last_sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""")
+        cursor.execute("SELECT last_sent_at FROM login_email_verifications WHERE email=%s", (email,))
+        prior = cursor.fetchone()
+        if prior:
+            cursor.execute("SELECT TIMESTAMPDIFF(SECOND,%s,NOW()) AS elapsed", (prior["last_sent_at"],))
+            elapsed = int(cursor.fetchone()["elapsed"] or 0)
+            if elapsed < 60:
+                flash(f"Please wait {60-elapsed} seconds before requesting another code.", "warning")
+                return redirect(url_for("login"))
+        otp = f"{secrets.randbelow(1_000_000):06d}"
+        cursor.execute("""INSERT INTO login_email_verifications(email,otp_hash,expires_at,attempts,last_sent_at)
+            VALUES(%s,%s,DATE_ADD(NOW(),INTERVAL 5 MINUTE),0,NOW())
+            ON DUPLICATE KEY UPDATE otp_hash=VALUES(otp_hash),expires_at=VALUES(expires_at),attempts=0,last_sent_at=NOW()""",
+            (email, hashlib.sha256(otp.encode()).hexdigest()))
+        conn.commit()
+        send_login_otp_email(email, user["name"], otp)
+        session["pending_login_email"] = email
+        session["pending_login_role"] = role
+        flash("A sign-in code has been sent to your email.", "success")
+        return redirect(url_for("verify_login_email"))
     except Exception:
-        app.logger.exception(
-            "LOGIN ROUTE ERROR"
-        )
-        flash(
-            "Something went wrong during login. Please try again.",
-            "danger"
-        )
+        if conn: conn.rollback()
+        app.logger.exception("LOGIN OTP SEND ERROR")
+        flash("Unable to send sign-in code. Please try again.", "danger")
         return redirect(url_for("login"))
     finally:
-        if cursor:
-            cursor.close()
-        if conn:
-            conn.close()
+        if cursor: cursor.close()
+        if conn: conn.close()
+
+
+@app.route("/login/verify-email", methods=["GET", "POST"])
+def verify_login_email():
+    email = session.get("pending_login_email")
+    if not email:
+        flash("Please request a sign-in code first.", "warning")
+        return redirect(url_for("login"))
+    if request.method == "GET":
+        return render_template("login_verify_email.html", email=email)
+    otp = request.form.get("otp", "").strip()
+    if not re.fullmatch(r"\d{6}", otp):
+        flash("Enter the 6-digit code.", "warning"); return redirect(url_for("verify_login_email"))
+    conn = cursor = None
+    try:
+        conn = get_db_connection(); cursor = conn.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("SELECT * FROM login_email_verifications WHERE email=%s LIMIT 1", (email,))
+        record = cursor.fetchone()
+        if not record:
+            flash("Sign-in request not found. Request a new code.", "warning"); return redirect(url_for("login"))
+        cursor.execute("SELECT NOW() AS now_time")
+        if record["expires_at"] <= cursor.fetchone()["now_time"]:
+            cursor.execute("DELETE FROM login_email_verifications WHERE email=%s", (email,)); conn.commit()
+            flash("Code expired. Request a new one.", "warning"); return redirect(url_for("login"))
+        if int(record["attempts"] or 0) >= 5:
+            flash("Too many incorrect attempts. Request a new code.", "danger"); return redirect(url_for("login"))
+        if not secrets.compare_digest(hashlib.sha256(otp.encode()).hexdigest(), record["otp_hash"]):
+            cursor.execute("UPDATE login_email_verifications SET attempts=attempts+1 WHERE email=%s", (email,)); conn.commit()
+            flash("Incorrect sign-in code.", "danger"); return redirect(url_for("verify_login_email"))
+        cursor.execute("SELECT id,name,email,role,email_verified FROM users WHERE LOWER(email)=%s LIMIT 1", (email,))
+        user = cursor.fetchone()
+        if not user or int(user.get("email_verified") or 0) != 1:
+            flash("Account is unavailable or email is not verified.", "danger"); return redirect(url_for("login"))
+        cursor.execute("DELETE FROM login_email_verifications WHERE email=%s", (email,)); conn.commit()
+        role = str(user.get("role") or "student").strip().lower()
+        set_user_session(user, provider="email")
+        flash("Sign in successful. Welcome back!", "success")
+        response = redirect(
+            url_for("admin_dashboard" if role == "admin" else "dashboard")
+        )
+        return remember_trusted_device(response, user)
+    except Exception:
+        if conn: conn.rollback()
+        app.logger.exception("LOGIN OTP VERIFY ERROR")
+        flash("Could not verify code. Please try again.", "danger")
+        return redirect(url_for("verify_login_email"))
+    finally:
+        if cursor: cursor.close()
+        if conn: conn.close()
+
+
+@app.route("/login/resend-otp", methods=["POST"])
+def resend_login_otp():
+    email = session.get("pending_login_email")
+    if not email:
+        return redirect(url_for("login"))
+    conn = cursor = None
+    try:
+        conn = get_db_connection(); cursor = conn.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("SELECT name FROM users WHERE LOWER(email)=%s LIMIT 1", (email,)); user = cursor.fetchone()
+        cursor.execute("SELECT last_sent_at FROM login_email_verifications WHERE email=%s", (email,)); rec = cursor.fetchone()
+        if not user or not rec: return redirect(url_for("login"))
+        cursor.execute("SELECT TIMESTAMPDIFF(SECOND,%s,NOW()) AS elapsed", (rec["last_sent_at"],))
+        elapsed = int(cursor.fetchone()["elapsed"] or 0)
+        if elapsed < 60:
+            flash(f"Wait {60-elapsed} seconds before requesting another code.", "warning")
+            return redirect(url_for("verify_login_email"))
+        otp = f"{secrets.randbelow(1_000_000):06d}"
+        cursor.execute("UPDATE login_email_verifications SET otp_hash=%s,expires_at=DATE_ADD(NOW(),INTERVAL 5 MINUTE),attempts=0,last_sent_at=NOW() WHERE email=%s",
+                       (hashlib.sha256(otp.encode()).hexdigest(), email)); conn.commit()
+        send_login_otp_email(email, user["name"], otp)
+        flash("A new sign-in code has been sent.", "success")
+    except Exception:
+        if conn: conn.rollback()
+        app.logger.exception("RESEND LOGIN OTP ERROR")
+        flash("Unable to resend code right now.", "danger")
+    finally:
+        if cursor: cursor.close()
+        if conn: conn.close()
+    return redirect(url_for("verify_login_email"))
+
+
 @app.route("/dashboard")
 def dashboard():
     if "user_id" not in session:
@@ -2453,7 +2749,7 @@ def interview_search_api():
             )
             params.append(category)
         if level:
-            conditions.append("difficulty = %s")
+            conditions.append("level = %s")
             params.append(level)
         where_clause = " AND ".join(
             conditions
@@ -3239,148 +3535,194 @@ def random_communication_question():
             cursor.close()
         if conn:
             conn.close()
-@app.route("/coding")
-@app.route("/coding_practice")
+@app.route('/coding_practice')
 def coding_practice():
-    if "user_id" not in session:
-        flash("Please login first.", "warning")
-        return redirect(url_for("login"))
-    category = request.args.get(
-        "category",
-        ""
-    ).strip()
-    level = request.args.get(
-        "level",
-        ""
-    ).strip()
+
+    if 'user_id' not in session:
+        flash('Please login first.', 'warning')
+        return redirect(url_for('login'))
+
     conn = None
     cursor = None
+
     try:
         conn = get_db_connection()
-        cursor = conn.cursor(
-            pymysql.cursors.DictCursor
-        )
-        conditions = []
-        params = []
-        if category:
-            conditions.append(
-                "category = %s"
-            )
-            params.append(category)
-        if level:
-            conditions.append("difficulty = %s")
-            params.append(level)
-        where_clause = ""
-        if conditions:
-            where_clause = (
-                "WHERE "
-                + " AND ".join(conditions)
-            )
-        cursor.execute(
-            f"""
+        cursor = conn.cursor()
+
+        category = request.args.get('category', '').strip()
+        level = request.args.get('level', '').strip()
+
+        # ---------------------------------
+        # FETCH CODING QUESTIONS
+        # ---------------------------------
+
+        query = """
             SELECT
                 id,
                 title,
-                description,
-                difficulty,
                 category,
+                difficulty,
+                description,
                 input_format,
                 output_format
             FROM coding_questions
-            {where_clause}
-            ORDER BY id DESC
-            LIMIT 50
-            """,
-            tuple(params)
-        )
+            WHERE 1=1
+        """
+
+        params = []
+
+        if category:
+            query += " AND category = %s"
+            params.append(category)
+
+        if level:
+            query += " AND difficulty = %s"
+            params.append(level)
+
+        query += " ORDER BY id DESC LIMIT 100"
+
+        cursor.execute(query, tuple(params))
         questions = cursor.fetchall()
+
+        # ---------------------------------
+        # FETCH CATEGORIES
+        # ---------------------------------
+
         cursor.execute("""
             SELECT DISTINCT category
             FROM coding_questions
             WHERE category IS NOT NULL
-              AND category != ''
+            AND category != ''
             ORDER BY category
         """)
-        categories = cursor.fetchall()
+
+        category_rows = cursor.fetchall()
+
+        categories = [
+            row['category'] for row in category_rows
+        ]
+
+        # ---------------------------------
+        # FETCH DIFFICULTIES
+        # ---------------------------------
+
         cursor.execute("""
             SELECT DISTINCT difficulty
             FROM coding_questions
             WHERE difficulty IS NOT NULL
-              AND difficulty != ''
+            AND difficulty != ''
             ORDER BY difficulty
         """)
-        levels = cursor.fetchall()
+
+        level_rows = cursor.fetchall()
+
+        levels = [
+            row['difficulty'] for row in level_rows
+        ]
+
+        # ---------------------------------
+        # RENDER PAGE
+        # ---------------------------------
+
         return render_template(
-            "coding/index.html",
+            "coding/problems.html",
             questions=questions,
             categories=categories,
             levels=levels,
             selected_category=category,
             selected_level=level
         )
+
     except Exception:
-        app.logger.exception(
-            "Coding practice error"
-        )
+        app.logger.exception("Coding Practice Error")
+
         flash(
-            "Unable to load coding practice.",
-            "danger"
+            'Unable to load coding questions.',
+            'danger'
         )
-        return redirect(
-            url_for("dashboard")
-        )
+
+        return redirect(url_for('dashboard'))
+
     finally:
         if cursor:
             cursor.close()
+
         if conn:
             conn.close()
-@app.route("/coding/<int:question_id>")
-def coding_question(question_id):
-    if "user_id" not in session:
-        flash("Please login first.", "warning")
-        return redirect(url_for("login"))
-    conn = None
-    cursor = None
+@app.route('/coding')
+def coding_hub():
+
+    if 'user_id' not in session:
+        flash('Please login first.', 'warning')
+        return redirect(url_for('login'))
+
+    conn = get_db_connection()
+
     try:
-        conn = get_db_connection()
-        cursor = conn.cursor(
-            pymysql.cursors.DictCursor
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT
+                id,
+                title,
+                description,
+                duration_minutes,
+                total_marks,
+                passing_marks
+            FROM technical_tests
+            WHERE is_active = 1
+            ORDER BY id DESC
+        """)
+
+        tests = cursor.fetchall()
+
+        return render_template(
+            "coding/tests.html",
+            tests=tests
         )
+
+    except Exception:
+        app.logger.exception("Technical Tests Error")
+        flash('Unable to load technical tests.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    finally:
+        conn.close()
+@app.route('/coding/<int:question_id>')
+def coding_question(question_id):
+
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
         cursor.execute("""
             SELECT *
             FROM coding_questions
             WHERE id = %s
-            LIMIT 1
         """, (question_id,))
+
         question = cursor.fetchone()
+
         if not question:
-            flash(
-                "Coding question not found.",
-                "warning"
-            )
-            return redirect(
-                url_for("coding_practice")
-            )
+            flash('Question not found.', 'warning')
+            return redirect(url_for('coding_practice'))
+
         return render_template(
-            "coding/editor.html",
+            'coding/editor.html',
             question=question
         )
+
     except Exception:
-        app.logger.exception(
-            "Coding question error"
-        )
-        flash(
-            "Unable to load coding question.",
-            "danger"
-        )
-        return redirect(
-            url_for("coding_practice")
-        )
+        app.logger.exception("Question Details Error")
+        flash('Unable to load question.', 'danger')
+        return redirect(url_for('coding_practice'))
+
     finally:
-        if cursor:
-            cursor.close()
-        if conn:
-            conn.close()
+        conn.close()
 @app.route(
     "/api/coding/run",
     methods=["POST"]
@@ -6605,7 +6947,7 @@ def settings():
             conn.close()
 @app.route("/profile")
 def profile():
-    if "email" not in session:
+    if not session.get("user_id"):
         return redirect(url_for("login"))
     return render_template("profile.html")
 @app.route("/study-materials")
@@ -9773,17 +10115,17 @@ def admin_subscriptions():
         conn = get_db_connection()
         cursor = conn.cursor(pymysql.cursors.DictCursor)
 
-        # =====================================
-        # POST ACTIONS
-        # =====================================
+
+
+
 
         if request.method == "POST":
 
             action = request.form.get("action", "").strip()
 
-            # ---------------------------------
-            # 1. UPDATE SUBSCRIPTION PLAN
-            # ---------------------------------
+
+
+
 
             if action == "update_plan":
 
@@ -9841,9 +10183,9 @@ def admin_subscriptions():
                     "success"
                 )
 
-            # ---------------------------------
-            # 2. UPDATE FEATURE ACCESS
-            # ---------------------------------
+
+
+
 
             elif action == "update_feature":
 
@@ -9872,9 +10214,9 @@ def admin_subscriptions():
 
                 flash("Feature access updated successfully!", "success")
 
-            # ---------------------------------
-            # 3. ENABLE / DISABLE FEATURE
-            # ---------------------------------
+
+
+
 
             elif action == "toggle_feature":
 
@@ -9898,9 +10240,9 @@ def admin_subscriptions():
 
                 flash("Feature status updated successfully!", "success")
 
-            # ---------------------------------
-            # 4. GRANT FREE PREMIUM
-            # ---------------------------------
+
+
+
 
             elif action == "grant_free":
 
@@ -9922,7 +10264,7 @@ def admin_subscriptions():
                     flash("Invalid student or duration.", "danger")
                     return redirect(url_for("admin_subscriptions"))
 
-                # Check student exists
+
                 cursor.execute("""
                     SELECT id, role
                     FROM users
@@ -9936,7 +10278,7 @@ def admin_subscriptions():
                     flash("Student account not found.", "danger")
                     return redirect(url_for("admin_subscriptions"))
 
-                # Select a plan for subscription record
+
                 plan_duration = (
                     365 if duration == "lifetime"
                     else int(duration)
@@ -9969,7 +10311,7 @@ def admin_subscriptions():
                     else starts_at + timedelta(days=int(duration))
                 )
 
-                # Close previous active subscriptions
+
                 cursor.execute("""
                     UPDATE user_subscriptions
                     SET status = 'revoked'
@@ -9977,7 +10319,7 @@ def admin_subscriptions():
                     AND status = 'active'
                 """, (user_id,))
 
-                # Create admin-granted subscription
+
                 cursor.execute("""
                     INSERT INTO user_subscriptions
                     (
@@ -9999,7 +10341,7 @@ def admin_subscriptions():
                     session["user_id"]
                 ))
 
-                # Update user's subscription status
+
                 cursor.execute("""
                     UPDATE users
                     SET subscription_status = 'active',
@@ -10014,9 +10356,9 @@ def admin_subscriptions():
                     "success"
                 )
 
-            # ---------------------------------
-            # 5. REVOKE SUBSCRIPTION
-            # ---------------------------------
+
+
+
 
             elif action == "revoke_subscription":
 
@@ -10053,7 +10395,7 @@ def admin_subscriptions():
                     WHERE id = %s
                 """, (subscription_id,))
 
-                # Check whether another valid active subscription exists
+
                 cursor.execute("""
                     SELECT expires_at
                     FROM user_subscriptions
@@ -10090,11 +10432,11 @@ def admin_subscriptions():
 
             return redirect(url_for("admin_subscriptions"))
 
-        # =====================================
-        # GET PAGE DATA
-        # =====================================
 
-        # Subscription plans
+
+
+
+
         cursor.execute("""
             SELECT *
             FROM subscription_plans
@@ -10108,7 +10450,7 @@ def admin_subscriptions():
                 Decimal(str(plan["amount"])) / 100
             )
 
-        # Feature settings
+
         cursor.execute("""
             SELECT *
             FROM subscription_features
@@ -10117,7 +10459,7 @@ def admin_subscriptions():
 
         features = cursor.fetchall() or []
 
-        # Student dropdown
+
         cursor.execute("""
             SELECT id, name, email
             FROM users
@@ -10127,7 +10469,7 @@ def admin_subscriptions():
 
         students = cursor.fetchall() or []
 
-        # All subscriptions
+
         cursor.execute("""
             SELECT
                 us.id,
@@ -10155,7 +10497,7 @@ def admin_subscriptions():
                 else float(sub["amount"] or 0) / 100
             )
 
-        # Payment history
+
         cursor.execute("""
             SELECT
                 p.id,
@@ -10178,7 +10520,7 @@ def admin_subscriptions():
         for payment in payments:
             payment["amount"] = float(payment["amount"] or 0) / 100
 
-        # Dashboard statistics
+
         cursor.execute("""
             SELECT
                 COUNT(DISTINCT user_id) AS total_subscribers,
@@ -10257,7 +10599,7 @@ def pricing():
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
 
-            # Get active subscription plans
+
             cursor.execute("""
                 SELECT *
                 FROM subscription_plans
@@ -10267,7 +10609,7 @@ def pricing():
 
             plans = cursor.fetchall()
 
-            # Get enabled premium features
+
             cursor.execute("""
                 SELECT *
                 FROM subscription_features
@@ -10405,17 +10747,755 @@ def available_courses():
     finally:
         cursor.close()
         conn.close()
-if __name__ == "__main__":
-    port = int(
-        os.getenv(
-            "PORT",
-            5000
+
+
+
+
+
+from datetime import datetime, timedelta
+from flask import render_template, request, redirect, url_for, flash, session
+import pymysql
+
+
+def technical_login_required():
+    if not session.get("user_id"):
+        flash("Please login first.", "warning")
+        return False
+    return True
+
+
+
+
+
+
+@app.route("/technical-tests")
+def technical_tests():
+
+    if not technical_login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT
+                id,
+                title,
+                description,
+                duration_minutes,
+                total_marks,
+                passing_marks,
+                is_active
+            FROM technical_tests
+            WHERE is_active = 1
+            ORDER BY id DESC
+        """)
+
+        tests = cursor.fetchall()
+
+        for test in tests:
+            test["difficulty"] = "Intermediate"
+            test["category"] = "Programming"
+
+        return render_template(
+            "technical_test/index.html",
+            tests=tests
         )
+
+    except Exception:
+        app.logger.exception("Technical tests error")
+        flash("Unable to load technical tests.", "danger")
+        return redirect(url_for("dashboard"))
+
+    finally:
+        conn.close()
+
+
+
+
+
+
+@app.route("/technical-tests/<int:test_id>/instructions")
+def technical_test_instructions(test_id):
+
+    if not technical_login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT *
+            FROM technical_tests
+            WHERE id = %s AND is_active = 1
+        """, (test_id,))
+
+        test = cursor.fetchone()
+
+        if not test:
+            flash("Technical test not found.", "warning")
+            return redirect(url_for("technical_tests"))
+
+
+        test["pass_marks"] = test.get("passing_marks", 40)
+
+        return render_template(
+            "technical_test/instructions.html",
+            test=test
+        )
+
+    except Exception:
+        app.logger.exception("Test instructions error")
+        flash("Unable to load instructions.", "danger")
+        return redirect(url_for("technical_tests"))
+
+    finally:
+        conn.close()
+
+
+
+
+
+
+@app.route(
+    "/technical-tests/<int:test_id>/start",
+    methods=["POST"]
+)
+def technical_test_start(test_id):
+
+    if not technical_login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT *
+            FROM technical_tests
+            WHERE id = %s AND is_active = 1
+        """, (test_id,))
+
+        test = cursor.fetchone()
+
+        if not test:
+            flash("Test unavailable.", "danger")
+            return redirect(url_for("technical_tests"))
+
+
+        cursor.execute("""
+            SELECT id
+            FROM technical_test_attempts
+            WHERE user_id = %s
+              AND test_id = %s
+              AND status = 'in_progress'
+            ORDER BY id DESC
+            LIMIT 1
+        """, (session["user_id"], test_id))
+
+        existing = cursor.fetchone()
+
+        if existing:
+            return redirect(
+                url_for(
+                    "technical_test_interface",
+                    attempt_id=existing["id"]
+                )
+            )
+
+        cursor.execute("""
+            INSERT INTO technical_test_attempts
+            (
+                user_id,
+                test_id,
+                started_at,
+                status,
+                score,
+                total_marks
+            )
+            VALUES (%s, %s, NOW(), 'in_progress', 0, %s)
+        """, (
+            session["user_id"],
+            test_id,
+            test["total_marks"]
+        ))
+
+        attempt_id = cursor.lastrowid
+        conn.commit()
+
+        return redirect(
+            url_for(
+                "technical_test_interface",
+                attempt_id=attempt_id
+            )
+        )
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Start technical test error")
+        flash("Unable to start test.", "danger")
+        return redirect(url_for("technical_tests"))
+
+    finally:
+        conn.close()
+
+
+
+
+
+
+@app.route(
+    "/technical-tests/attempt/<int:attempt_id>"
+)
+def technical_test_interface(attempt_id):
+
+    if not technical_login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT
+                a.id AS attempt_id,
+                a.user_id,
+                a.test_id,
+                a.started_at,
+                a.status,
+                t.title,
+                t.duration_minutes,
+                t.total_marks
+            FROM technical_test_attempts a
+            JOIN technical_tests t ON t.id = a.test_id
+            WHERE a.id = %s
+              AND a.user_id = %s
+        """, (attempt_id, session["user_id"]))
+
+        attempt = cursor.fetchone()
+
+        if not attempt:
+            flash("Attempt not found.", "danger")
+            return redirect(url_for("technical_tests"))
+
+        if attempt["status"] != "in_progress":
+            return redirect(
+                url_for(
+                    "technical_test_result",
+                    attempt_id=attempt_id
+                )
+            )
+
+        cursor.execute("""
+            SELECT
+                tq.question_id AS id,
+                tq.question_id,
+                tq.marks,
+                cq.title,
+                cq.description AS problem_statement,
+                cq.input_format,
+                cq.output_format
+            FROM technical_test_questions tq
+            JOIN coding_questions cq
+                ON cq.id = tq.question_id
+            WHERE tq.test_id = %s
+            ORDER BY tq.question_order ASC, tq.id ASC
+        """, (attempt["test_id"],))
+
+        questions = cursor.fetchall()
+
+
+        started_at = attempt["started_at"]
+
+        if isinstance(started_at, str):
+            started_at = datetime.strptime(
+                started_at,
+                "%Y-%m-%d %H:%M:%S"
+            )
+
+        deadline = started_at + timedelta(
+            minutes=int(attempt["duration_minutes"])
+        )
+
+        remaining_seconds = max(
+            0,
+            int((deadline - datetime.now()).total_seconds())
+        )
+
+        attempt["remaining_seconds"] = remaining_seconds
+
+        if remaining_seconds <= 0:
+            return redirect(
+                url_for(
+                    "technical_test_submit",
+                    attempt_id=attempt_id
+                )
+            )
+
+        return render_template(
+            "technical_test/test_interface.html",
+            attempt=attempt,
+            questions=questions
+        )
+
+    except Exception:
+        app.logger.exception("Test interface error")
+        flash("Unable to load test.", "danger")
+        return redirect(url_for("technical_tests"))
+
+    finally:
+        conn.close()
+
+
+
+
+
+
+@app.route(
+    "/technical-tests/attempt/<int:attempt_id>/submit",
+    methods=["POST"]
+)
+def technical_test_submit(attempt_id):
+
+    if not technical_login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT
+                a.*,
+                t.duration_minutes,
+                t.total_marks
+            FROM technical_test_attempts a
+            JOIN technical_tests t ON t.id = a.test_id
+            WHERE a.id = %s
+              AND a.user_id = %s
+        """, (attempt_id, session["user_id"]))
+
+        attempt = cursor.fetchone()
+
+        if not attempt:
+            flash("Attempt not found.", "danger")
+            return redirect(url_for("technical_tests"))
+
+        if attempt["status"] != "in_progress":
+            return redirect(
+                url_for(
+                    "technical_test_result",
+                    attempt_id=attempt_id
+                )
+            )
+
+
+        started_at = attempt["started_at"]
+
+        if isinstance(started_at, str):
+            started_at = datetime.strptime(
+                started_at,
+                "%Y-%m-%d %H:%M:%S"
+            )
+
+        deadline = started_at + timedelta(
+            minutes=int(attempt["duration_minutes"])
+        )
+
+        if datetime.now() < deadline:
+            pass
+        else:
+            app.logger.info(
+                "Technical test submitted after timeout: %s",
+                attempt_id
+            )
+
+
+
+        cursor.execute("""
+            SELECT question_id
+            FROM technical_test_questions
+            WHERE test_id = %s
+        """, (attempt["test_id"],))
+
+        assigned_questions = cursor.fetchall()
+
+        for item in assigned_questions:
+            question_id = item["question_id"]
+            answer_code = request.form.get(
+                f"answer_{question_id}", ""
+            ).strip()
+
+            if not answer_code:
+                continue
+
+            cursor.execute("""
+                INSERT INTO technical_test_answers
+                    (attempt_id, question_id, code, language,
+                     status, marks_obtained, execution_output)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """, (
+                attempt_id,
+                question_id,
+                answer_code,
+                "text",
+                "not_evaluated",
+                0,
+                None
+            ))
+
+        cursor.execute("""
+            UPDATE technical_test_attempts
+            SET
+                submitted_at = NOW(),
+                status = 'submitted',
+                score = 0
+            WHERE id = %s
+              AND user_id = %s
+              AND status = 'in_progress'
+        """, (attempt_id, session["user_id"]))
+
+        conn.commit()
+
+        flash(
+            "Your technical test has been submitted successfully.",
+            "success"
+        )
+
+        return redirect(
+            url_for(
+                "technical_test_result",
+                attempt_id=attempt_id
+            )
+        )
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Submit test error")
+        flash("Unable to submit test.", "danger")
+        return redirect(url_for("technical_tests"))
+
+    finally:
+        conn.close()
+@app.route(
+    "/technical-tests/result/<int:attempt_id>"
+)
+def technical_test_result(attempt_id):
+
+    if not technical_login_required():
+        return redirect(url_for("login"))
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT
+                a.id,
+                a.score,
+                a.total_marks,
+                a.status,
+                a.submitted_at,
+                t.title
+            FROM technical_test_attempts a
+            JOIN technical_tests t
+                ON t.id = a.test_id
+            WHERE a.id = %s
+              AND a.user_id = %s
+        """, (attempt_id, session["user_id"]))
+
+        result = cursor.fetchone()
+
+        if not result:
+            flash("Result not found.", "warning")
+            return redirect(url_for("technical_tests"))
+
+        return render_template(
+            "technical_test/result.html",
+            result=result
+        )
+
+    except Exception:
+        app.logger.exception("Test result error")
+        flash("Unable to load result.", "danger")
+        return redirect(url_for("technical_tests"))
+
+    finally:
+        conn.close()
+if create_advanced_coding_blueprint:
+    app.register_blueprint(
+        create_advanced_coding_blueprint(get_db_connection)
     )
-    host = os.getenv(
-        "HOST",
-        "0.0.0.0"
-    )
+
+# ==========================================================
+# ADVANCED CODING CENTER
+# ==========================================================
+
+@app.route("/coding-center")
+@login_required
+def coding_center_home():
+
+    conn = None
+    cursor = None
+
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM coding_questions
+        """)
+        problem_count = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM pp_coding_subjects
+            WHERE is_active = 1
+        """)
+        subject_count = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM pp_coding_test_attempts
+            WHERE user_id = %s
+        """, (session["user_id"],))
+        attempt_count = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM pp_coding_study_progress
+            WHERE user_id = %s
+            AND status = 'completed'
+        """, (session["user_id"],))
+        completed_topics = cursor.fetchone()["total"]
+
+        return render_template(
+            "coding_center/home.html",
+            problem_count=problem_count,
+            subject_count=subject_count,
+            attempt_count=attempt_count,
+            completed_topics=completed_topics
+        )
+
+    except Exception:
+        app.logger.exception("Coding Center Dashboard Error")
+        flash("Unable to load Coding Center.", "danger")
+        return redirect(url_for("dashboard"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
+# ==========================================================
+# CODING PRACTICE
+# ==========================================================
+
+@app.route("/coding-center/practice")
+@login_required
+def coding_center_practice():
+
+    conn = None
+    cursor = None
+
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        search = request.args.get("search", "").strip()
+        category = request.args.get("category", "").strip()
+        difficulty = request.args.get("difficulty", "").strip()
+
+        sql = """
+            SELECT
+                id,
+                title,
+                description,
+                category,
+                difficulty,
+                input_format,
+                output_format
+            FROM coding_questions
+            WHERE 1=1
+        """
+
+        params = []
+
+        if search:
+            sql += """
+                AND (
+                    title LIKE %s
+                    OR description LIKE %s
+                )
+            """
+            params.extend([
+                f"%{search}%",
+                f"%{search}%"
+            ])
+
+        if category:
+            sql += " AND category = %s"
+            params.append(category)
+
+        if difficulty:
+            sql += " AND difficulty = %s"
+            params.append(difficulty)
+
+        sql += " ORDER BY id DESC LIMIT 200"
+
+        cursor.execute(sql, tuple(params))
+        questions = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT DISTINCT category
+            FROM coding_questions
+            WHERE category IS NOT NULL
+            AND category <> ''
+            ORDER BY category
+        """)
+
+        categories = [
+            row["category"]
+            for row in cursor.fetchall()
+        ]
+
+        return render_template(
+            "coding_center/practice.html",
+            questions=questions,
+            categories=categories,
+            search=search,
+            selected_category=category,
+            selected_difficulty=difficulty
+        )
+
+    except Exception:
+        app.logger.exception("Coding Practice Error")
+        flash("Unable to load coding problems.", "danger")
+        return redirect(url_for("coding_center_home"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+# =========================================================
+# CODING CENTER - STUDY MATERIALS
+# =========================================================
+
+@app.route("/coding-center/study")
+@login_required
+def coding_center_study():
+
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.execute("""
+            SELECT
+                s.id,
+                s.name,
+                s.slug,
+                s.description,
+                s.icon,
+                COUNT(t.id) AS total_topics,
+                SUM(
+                    CASE WHEN p.status = 'completed'
+                    THEN 1 ELSE 0 END
+                ) AS completed_topics
+            FROM pp_coding_subjects s
+            LEFT JOIN pp_coding_topics t
+                ON t.subject_id = s.id
+                AND t.is_published = 1
+            LEFT JOIN pp_coding_study_progress p
+                ON p.topic_id = t.id
+                AND p.user_id = %s
+            WHERE s.is_active = 1
+            GROUP BY
+                s.id, s.name, s.slug,
+                s.description, s.icon, s.sort_order
+            ORDER BY s.sort_order ASC, s.name ASC
+        """, (session["user_id"],))
+
+        subjects = cursor.fetchall()
+
+        return render_template(
+            "coding_center/study.html",
+            subjects=subjects
+        )
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
+# =========================================================
+# CODING CENTER - SUBJECT TOPICS
+# =========================================================
+
+@app.route("/coding-center/subject/<slug>")
+@login_required
+def coding_center_subject(slug):
+
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.execute("""
+            SELECT *
+            FROM pp_coding_subjects
+            WHERE slug = %s AND is_active = 1
+            LIMIT 1
+        """, (slug,))
+
+        subject = cursor.fetchone()
+
+        if not subject:
+            flash("Subject not found.", "warning")
+            return redirect(url_for("coding_center_study"))
+
+        cursor.execute("""
+            SELECT
+                t.id,
+                t.title,
+                t.slug,
+                t.summary,
+                t.sort_order,
+                COALESCE(p.status, 'not_started') AS progress_status
+            FROM pp_coding_topics t
+            LEFT JOIN pp_coding_study_progress p
+                ON p.topic_id = t.id
+                AND p.user_id = %s
+            WHERE t.subject_id = %s
+              AND t.is_published = 1
+            ORDER BY t.sort_order ASC, t.id ASC
+        """, (session["user_id"], subject["id"]))
+
+        topics = cursor.fetchall()
+
+        return render_template(
+            "coding_center/subject.html",
+            subject=subject,
+            topics=topics
+        )
+
+    finally:
+        cursor.close()
+        conn.close()
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT",5000))
+    host = os.getenv("HOST","0.0.0.0")
     debug = (
         os.getenv(
             "FLASK_DEBUG",

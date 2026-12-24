@@ -1,0 +1,611 @@
+{% extends "layout.html" %}
+
+{% block title %}Coding Leaderboard | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    .lb-page {
+        max-width: 1250px;
+        margin: 28px auto;
+        padding: 0 20px 45px;
+        color: #172033;
+    }
+
+    .lb-hero {
+        padding: 35px;
+        border-radius: 24px;
+        color: white;
+        background: linear-gradient(125deg, #101a35, #303a9e, #7955e8);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .lb-hero:after {
+        content: "🏆";
+        position: absolute;
+        right: 65px;
+        top: 5px;
+        font-size: 145px;
+        opacity: .13;
+    }
+
+    .lb-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .lb-badge {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.15);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .lb-hero h1 {
+        font-size: clamp(28px, 4vw, 39px);
+        font-weight: 850;
+        margin: 16px 0 9px;
+    }
+
+    .lb-hero p {
+        color: #e2e5ff;
+        max-width: 650px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .lb-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin: 22px 0 30px;
+    }
+
+    .lb-stat {
+        padding: 19px;
+        border: 1px solid #e8eaf2;
+        border-radius: 16px;
+        background: white;
+    }
+
+    .lb-stat-icon {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #f0efff;
+        font-size: 19px;
+    }
+
+    .lb-stat strong {
+        display: block;
+        font-size: 25px;
+        font-weight: 850;
+        margin-top: 12px;
+    }
+
+    .lb-stat span {
+        color: #7c869a;
+        font-size: 12px;
+    }
+
+    .lb-section {
+        margin-top: 32px;
+    }
+
+    .lb-section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .lb-section-head h2 {
+        font-size: 22px;
+        font-weight: 850;
+        margin: 0;
+    }
+
+    .lb-section-head p {
+        margin: 5px 0 0;
+        color: #818ba0;
+        font-size: 13px;
+    }
+
+    .lb-period {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .lb-period a {
+        padding: 9px 13px;
+        border: 1px solid #e6e7f0;
+        border-radius: 10px;
+        color: #626d82;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 750;
+        background: white;
+    }
+
+    .lb-period a.active {
+        color: white;
+        background: #6352d7;
+        border-color: #6352d7;
+    }
+
+    .lb-podium {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        align-items: end;
+    }
+
+    .lb-podium-card {
+        background: white;
+        border: 1px solid #e8eaf2;
+        border-radius: 18px;
+        text-align: center;
+        padding: 23px 15px;
+        box-shadow: 0 6px 20px rgba(20,30,70,.04);
+    }
+
+    .lb-podium-card.first {
+        border-color: #e8c96c;
+        background: linear-gradient(180deg, #fffaf0, white);
+        padding-top: 31px;
+        padding-bottom: 31px;
+    }
+
+    .lb-medal {
+        font-size: 34px;
+    }
+
+    .lb-avatar {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        margin: 12px auto;
+        background: #eeedff;
+        color: #5e4dd3;
+        font-size: 21px;
+        font-weight: 850;
+        overflow: hidden;
+    }
+
+    .lb-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .lb-podium-card h3 {
+        font-size: 16px;
+        font-weight: 850;
+        margin: 7px 0 5px;
+    }
+
+    .lb-podium-card p {
+        font-size: 12px;
+        color: #818ba0;
+        margin: 0;
+    }
+
+    .lb-points {
+        display: block;
+        margin-top: 13px;
+        color: #5d4bd2;
+        font-weight: 850;
+        font-size: 19px;
+    }
+
+    .lb-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e8eaf2;
+        border-radius: 17px;
+        background: white;
+    }
+
+    .lb-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+
+    .lb-table th {
+        text-align: left;
+        padding: 15px 17px;
+        background: #f8f8fc;
+        color: #788196;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+    }
+
+    .lb-table td {
+        padding: 15px 17px;
+        border-top: 1px solid #f0f1f5;
+        font-size: 13px;
+    }
+
+    .lb-user {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-weight: 800;
+    }
+
+    .lb-small-avatar {
+        width: 37px;
+        height: 37px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #efedff;
+        color: #5c4bd1;
+        font-weight: 850;
+        overflow: hidden;
+    }
+
+    .lb-small-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .lb-rank {
+        font-weight: 850;
+        color: #5d4bd2;
+    }
+
+    .lb-score {
+        font-weight: 850;
+        color: #16864e;
+    }
+
+    .lb-you {
+        background: #f5f3ff;
+    }
+
+    .lb-empty {
+        padding: 30px;
+        text-align: center;
+        color: #858da0;
+    }
+
+    .lb-search {
+        width: 100%;
+        max-width: 320px;
+        padding: 12px 14px;
+        border: 1px solid #e2e5ef;
+        border-radius: 11px;
+        outline: none;
+    }
+
+    .lb-search:focus {
+        border-color: #7563e6;
+    }
+
+    .lb-your-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 21px;
+        border-radius: 17px;
+        background: #f3f2ff;
+        border: 1px solid #e3dfff;
+    }
+
+    .lb-your-card h3 {
+        font-size: 16px;
+        font-weight: 850;
+        margin: 0 0 5px;
+    }
+
+    .lb-your-card p {
+        font-size: 12px;
+        color: #777f96;
+        margin: 0;
+    }
+
+    .lb-your-rank {
+        font-size: 25px;
+        font-weight: 900;
+        color: #5d4bd2;
+    }
+
+    @media(max-width: 900px) {
+        .lb-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 600px) {
+        .lb-page {
+            padding: 0 13px 30px;
+        }
+
+        .lb-hero {
+            padding: 25px 20px;
+        }
+
+        .lb-podium {
+            grid-template-columns: 1fr;
+            align-items: stretch;
+        }
+
+        .lb-podium-card.first {
+            order: -1;
+        }
+
+        .lb-stats {
+            gap: 10px;
+        }
+
+        .lb-stat {
+            padding: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="lb-page">
+
+    <!-- HERO -->
+    <section class="lb-hero">
+        <div class="lb-hero-content">
+            <span class="lb-badge">PLACEMENTPRO • CODING COMMUNITY</span>
+
+            <h1>Global Coding Leaderboard 🏆</h1>
+
+            <p>
+                Compete with other developers, solve programming challenges,
+                earn coding points and improve your position on the leaderboard.
+            </p>
+        </div>
+    </section>
+
+
+    <!-- STATS -->
+    <section class="lb-stats">
+
+        <div class="lb-stat">
+            <div class="lb-stat-icon">👨‍💻</div>
+            <strong>{{ stats.total_users|default(0) }}</strong>
+            <span>Active Coders</span>
+        </div>
+
+        <div class="lb-stat">
+            <div class="lb-stat-icon">✅</div>
+            <strong>{{ stats.total_solved|default(0) }}</strong>
+            <span>Problems Solved</span>
+        </div>
+
+        <div class="lb-stat">
+            <div class="lb-stat-icon">🏆</div>
+            <strong>{{ stats.total_points|default(0) }}</strong>
+            <span>Community Points</span>
+        </div>
+
+        <div class="lb-stat">
+            <div class="lb-stat-icon">🔥</div>
+            <strong>{{ stats.active_today|default(0) }}</strong>
+            <span>Active Today</span>
+        </div>
+
+    </section>
+
+
+    <!-- PODIUM -->
+    <section class="lb-section">
+
+        <div class="lb-section-head">
+            <div>
+                <h2>Top 3 Coders</h2>
+                <p>Leading performers in the selected leaderboard.</p>
+            </div>
+        </div>
+
+        {% set top_three = leaderboard|default([]) %}
+
+        <div class="lb-podium">
+
+            {% for user in top_three[:3] %}
+            <div class="lb-podium-card {% if loop.index == 1 %}first{% endif %}">
+
+                <div class="lb-medal">
+                    {% if loop.index == 1 %}
+                    🥇
+                    {% elif loop.index == 2 %}
+                    🥈
+                    {% else %}
+                    🥉
+                    {% endif %}
+                </div>
+
+                <div class="lb-avatar">
+                    {% if user.profile_pic %}
+                    <img src="{{ user.profile_pic }}" alt="Profile">
+                    {% else %}
+                    {{ user.name[:1]|upper }}
+                    {% endif %}
+                </div>
+
+                <h3>{{ user.name }}</h3>
+
+                <p>Rank #{{ loop.index }}</p>
+
+                <span class="lb-points">
+                    {{ user.points|default(0) }} Points
+                </span>
+
+            </div>
+            {% else %}
+            <div class="lb-podium-card">
+                <div class="lb-medal">🏆</div>
+                <h3>Leaderboard is waiting</h3>
+                <p>Start solving coding problems to appear here.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+    </section>
+
+
+    <!-- LEADERBOARD TABLE -->
+    <section class="lb-section">
+
+        <div class="lb-section-head">
+            <div>
+                <h2>All Rankings</h2>
+                <p>View coding performance and points of developers.</p>
+            </div>
+
+            <div class="lb-period">
+                <a href="{{ url_for('coding.leaderboard', period='all') }}"
+                   class="{% if selected_period|default('all') == 'all' %}active{% endif %}">
+                    All Time
+                </a>
+
+                <a href="{{ url_for('coding.leaderboard', period='month') }}"
+                   class="{% if selected_period|default('all') == 'month' %}active{% endif %}">
+                    Monthly
+                </a>
+
+                <a href="{{ url_for('coding.leaderboard', period='week') }}"
+                   class="{% if selected_period|default('all') == 'week' %}active{% endif %}">
+                    Weekly
+                </a>
+            </div>
+        </div>
+
+
+        <input
+                type="text"
+                class="lb-search"
+                id="leaderboardSearch"
+                placeholder="Search developer..."
+        >
+
+        <br><br>
+
+        <div class="lb-table-wrap">
+            <table class="lb-table">
+
+                <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Developer</th>
+                    <th>Problems Solved</th>
+                    <th>Submissions</th>
+                    <th>Points</th>
+                </tr>
+                </thead>
+
+                <tbody id="leaderboardBody">
+
+                {% for user in leaderboard|default([]) %}
+                <tr class="{% if user.is_current_user %}lb-you{% endif %}">
+
+                    <td class="lb-rank">
+                        #{{ loop.index }}
+                    </td>
+
+                    <td>
+                        <div class="lb-user">
+
+                            <div class="lb-small-avatar">
+                                {% if user.profile_pic %}
+                                <img src="{{ user.profile_pic }}" alt="Profile">
+                                {% else %}
+                                {{ user.name[:1]|upper }}
+                                {% endif %}
+                            </div>
+
+                            <span>
+                                    {{ user.name }}
+                                    {% if user.is_current_user %}
+                                        (You)
+                                    {% endif %}
+                                </span>
+
+                        </div>
+                    </td>
+
+                    <td>{{ user.solved|default(0) }}</td>
+                    <td>{{ user.submissions|default(0) }}</td>
+                    <td class="lb-score">
+                        {{ user.points|default(0) }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5" class="lb-empty">
+                        No leaderboard data available yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+
+    <!-- CURRENT USER -->
+    <section class="lb-section">
+
+        <div class="lb-your-card">
+            <div>
+                <h3>Your Coding Performance</h3>
+                <p>
+                    Continue solving challenges to improve your global ranking.
+                </p>
+            </div>
+
+            <div class="lb-your-rank">
+                #{{ current_user_rank|default('--') }}
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const search = document.getElementById("leaderboardSearch");
+        const rows = document.querySelectorAll("#leaderboardBody tr");
+
+        search.addEventListener("input", function () {
+
+            const value = this.value.toLowerCase();
+
+            rows.forEach(row => {
+                const name = row.innerText.toLowerCase();
+                row.style.display = name.includes(value) ? "" : "none";
+            });
+
+        });
+
+    });
+</script>
+{% endblock %}

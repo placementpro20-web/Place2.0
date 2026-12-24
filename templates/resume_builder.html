@@ -5,6 +5,8 @@
 {% block css %}
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/resume.css') }}">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/resume_pro.css') }}">
 {% endblock %}
 
 
@@ -189,11 +191,11 @@
                         </label>
 
                         <input
-                            type="text"
-                            id="fullName"
-                            name="full_name"
-                            placeholder="e.g. Aditya Walke"
-                            autocomplete="name">
+                                type="text"
+                                id="fullName"
+                                name="full_name"
+                                placeholder="e.g. Aditya Walke"
+                                autocomplete="name">
 
                     </div>
 
@@ -205,10 +207,10 @@
                         </label>
 
                         <input
-                            type="text"
-                            id="professionalTitle"
-                            name="professional_title"
-                            placeholder="e.g. Java Developer">
+                                type="text"
+                                id="professionalTitle"
+                                name="professional_title"
+                                placeholder="e.g. Java Developer">
 
                     </div>
 
@@ -220,10 +222,10 @@
                         </label>
 
                         <input
-                            type="text"
-                            id="location"
-                            name="location"
-                            placeholder="e.g. Pune, Maharashtra">
+                                type="text"
+                                id="location"
+                                name="location"
+                                placeholder="e.g. Pune, Maharashtra">
 
                     </div>
 
@@ -236,11 +238,11 @@
                         </label>
 
                         <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="you@example.com"
-                            autocomplete="email">
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="you@example.com"
+                                autocomplete="email">
 
                     </div>
 
@@ -252,11 +254,11 @@
                         </label>
 
                         <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
-                            placeholder="+91 XXXXX XXXXX"
-                            autocomplete="tel">
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="+91 XXXXX XXXXX"
+                                autocomplete="tel">
 
                     </div>
 
@@ -268,10 +270,10 @@
                         </label>
 
                         <input
-                            type="url"
-                            id="linkedin"
-                            name="linkedin"
-                            placeholder="https://linkedin.com/in/username">
+                                type="url"
+                                id="linkedin"
+                                name="linkedin"
+                                placeholder="https://linkedin.com/in/username">
 
                     </div>
 
@@ -283,10 +285,10 @@
                         </label>
 
                         <input
-                            type="url"
-                            id="github"
-                            name="github"
-                            placeholder="https://github.com/username">
+                                type="url"
+                                id="github"
+                                name="github"
+                                placeholder="https://github.com/username">
 
                     </div>
 
@@ -298,10 +300,10 @@
                         </label>
 
                         <input
-                            type="url"
-                            id="portfolio"
-                            name="portfolio"
-                            placeholder="https://yourportfolio.com">
+                                type="url"
+                                id="portfolio"
+                                name="portfolio"
+                                placeholder="https://yourportfolio.com">
 
                     </div>
 
@@ -360,9 +362,9 @@
 
 
                     <button
-                        type="button"
-                        class="ai-btn"
-                        id="improveSummaryBtn">
+                            type="button"
+                            class="ai-btn"
+                            id="improveSummaryBtn">
 
                         ✨ Improve with AI
 
@@ -378,11 +380,11 @@
                     </label>
 
                     <textarea
-                        id="professionalSummary"
-                        name="professional_summary"
-                        rows="6"
-                        maxlength="1000"
-                        placeholder="Write a concise professional summary highlighting your skills, experience, projects and career goals..."></textarea>
+                            id="professionalSummary"
+                            name="professional_summary"
+                            rows="6"
+                            maxlength="1000"
+                            placeholder="Write a concise professional summary highlighting your skills, experience, projects and career goals..."></textarea>
 
                     <div class="textarea-footer">
 
@@ -443,9 +445,9 @@
                         </label>
 
                         <input
-                            type="text"
-                            id="targetJobTitle"
-                            placeholder="e.g. Software Engineer">
+                                type="text"
+                                id="targetJobTitle"
+                                placeholder="e.g. Software Engineer">
 
                     </div>
 
@@ -457,9 +459,9 @@
                         </label>
 
                         <input
-                            type="text"
-                            id="targetIndustry"
-                            placeholder="e.g. IT / Software">
+                                type="text"
+                                id="targetIndustry"
+                                placeholder="e.g. IT / Software">
 
                     </div>
 
@@ -471,9 +473,9 @@
                         </label>
 
                         <textarea
-                            id="jobDescription"
-                            rows="7"
-                            placeholder="Paste the company's job description here. AI will analyze keywords, skills and requirements."></textarea>
+                                id="jobDescription"
+                                rows="7"
+                                placeholder="Paste the company's job description here. AI will analyze keywords, skills and requirements."></textarea>
 
                     </div>
 
@@ -500,9 +502,9 @@
                     </div>
 
                     <button
-                        type="button"
-                        id="analyzeJobBtn"
-                        class="analyze-btn">
+                            type="button"
+                            id="analyzeJobBtn"
+                            class="analyze-btn">
 
                         🔍 Analyze Job
 
@@ -544,9 +546,9 @@
                     </div>
 
                     <button
-                        type="button"
-                        class="add-btn"
-                        id="addEducationBtn">
+                            type="button"
+                            class="add-btn"
+                            id="addEducationBtn">
 
                         + Add Education
 
@@ -566,9 +568,9 @@
                             </strong>
 
                             <button
-                                type="button"
-                                class="remove-btn"
-                                data-remove="education">
+                                    type="button"
+                                    class="remove-btn"
+                                    data-remove="education">
 
                                 🗑
 
@@ -586,9 +588,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="degree[]"
-                                    placeholder="e.g. B.Sc Computer Science">
+                                        type="text"
+                                        name="degree[]"
+                                        placeholder="e.g. B.Sc Computer Science">
 
                             </div>
 
@@ -600,9 +602,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="institution[]"
-                                    placeholder="College / University">
+                                        type="text"
+                                        name="institution[]"
+                                        placeholder="College / University">
 
                             </div>
 
@@ -614,9 +616,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="education_start[]"
-                                    placeholder="2024">
+                                        type="text"
+                                        name="education_start[]"
+                                        placeholder="2024">
 
                             </div>
 
@@ -628,9 +630,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="education_end[]"
-                                    placeholder="2027">
+                                        type="text"
+                                        name="education_end[]"
+                                        placeholder="2027">
 
                             </div>
 
@@ -642,9 +644,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="grade[]"
-                                    placeholder="e.g. 8.5 CGPA">
+                                        type="text"
+                                        name="grade[]"
+                                        placeholder="e.g. 8.5 CGPA">
 
                             </div>
 
@@ -656,9 +658,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="education_location[]"
-                                    placeholder="Pune, Maharashtra">
+                                        type="text"
+                                        name="education_location[]"
+                                        placeholder="Pune, Maharashtra">
 
                             </div>
 
@@ -715,9 +717,9 @@
                             </h3>
 
                             <button
-                                type="button"
-                                class="add-skill-btn"
-                                data-category="programming">
+                                    type="button"
+                                    class="add-skill-btn"
+                                    data-category="programming">
 
                                 + Add
 
@@ -726,18 +728,18 @@
                         </div>
 
                         <div
-                            class="skill-inputs"
-                            id="programmingSkills">
+                                class="skill-inputs"
+                                id="programmingSkills">
 
                             <input
-                                type="text"
-                                name="programming_skills[]"
-                                placeholder="Java">
+                                    type="text"
+                                    name="programming_skills[]"
+                                    placeholder="Java">
 
                             <input
-                                type="text"
-                                name="programming_skills[]"
-                                placeholder="Python">
+                                    type="text"
+                                    name="programming_skills[]"
+                                    placeholder="Python">
 
                         </div>
 
@@ -753,9 +755,9 @@
                             </h3>
 
                             <button
-                                type="button"
-                                class="add-skill-btn"
-                                data-category="frameworks">
+                                    type="button"
+                                    class="add-skill-btn"
+                                    data-category="frameworks">
 
                                 + Add
 
@@ -764,18 +766,18 @@
                         </div>
 
                         <div
-                            class="skill-inputs"
-                            id="frameworkSkills">
+                                class="skill-inputs"
+                                id="frameworkSkills">
 
                             <input
-                                type="text"
-                                name="framework_skills[]"
-                                placeholder="Flask">
+                                    type="text"
+                                    name="framework_skills[]"
+                                    placeholder="Flask">
 
                             <input
-                                type="text"
-                                name="framework_skills[]"
-                                placeholder="Spring Boot">
+                                    type="text"
+                                    name="framework_skills[]"
+                                    placeholder="Spring Boot">
 
                         </div>
 
@@ -791,9 +793,9 @@
                             </h3>
 
                             <button
-                                type="button"
-                                class="add-skill-btn"
-                                data-category="database">
+                                    type="button"
+                                    class="add-skill-btn"
+                                    data-category="database">
 
                                 + Add
 
@@ -802,13 +804,13 @@
                         </div>
 
                         <div
-                            class="skill-inputs"
-                            id="databaseSkills">
+                                class="skill-inputs"
+                                id="databaseSkills">
 
                             <input
-                                type="text"
-                                name="database_skills[]"
-                                placeholder="MySQL">
+                                    type="text"
+                                    name="database_skills[]"
+                                    placeholder="MySQL">
 
                         </div>
 
@@ -824,9 +826,9 @@
                             </h3>
 
                             <button
-                                type="button"
-                                class="add-skill-btn"
-                                data-category="tools">
+                                    type="button"
+                                    class="add-skill-btn"
+                                    data-category="tools">
 
                                 + Add
 
@@ -835,18 +837,18 @@
                         </div>
 
                         <div
-                            class="skill-inputs"
-                            id="toolSkills">
+                                class="skill-inputs"
+                                id="toolSkills">
 
                             <input
-                                type="text"
-                                name="tool_skills[]"
-                                placeholder="Git">
+                                    type="text"
+                                    name="tool_skills[]"
+                                    placeholder="Git">
 
                             <input
-                                type="text"
-                                name="tool_skills[]"
-                                placeholder="GitHub">
+                                    type="text"
+                                    name="tool_skills[]"
+                                    placeholder="GitHub">
 
                         </div>
 
@@ -869,9 +871,9 @@
                     </div>
 
                     <button
-                        type="button"
-                        id="suggestSkillsBtn"
-                        class="ai-btn">
+                            type="button"
+                            id="suggestSkillsBtn"
+                            class="ai-btn">
 
                         💡 Suggest Skills
 
@@ -913,9 +915,9 @@
                     </div>
 
                     <button
-                        type="button"
-                        class="add-btn"
-                        id="addExperienceBtn">
+                            type="button"
+                            class="add-btn"
+                            id="addExperienceBtn">
 
                         + Add Experience
 
@@ -935,8 +937,8 @@
                             </strong>
 
                             <button
-                                type="button"
-                                class="remove-btn">
+                                    type="button"
+                                    class="remove-btn">
 
                                 🗑
 
@@ -954,9 +956,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="job_title[]"
-                                    placeholder="Software Developer Intern">
+                                        type="text"
+                                        name="job_title[]"
+                                        placeholder="Software Developer Intern">
 
                             </div>
 
@@ -968,9 +970,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="company[]"
-                                    placeholder="Company Name">
+                                        type="text"
+                                        name="company[]"
+                                        placeholder="Company Name">
 
                             </div>
 
@@ -982,8 +984,8 @@
                                 </label>
 
                                 <input
-                                    type="month"
-                                    name="experience_start[]">
+                                        type="month"
+                                        name="experience_start[]">
 
                             </div>
 
@@ -995,8 +997,8 @@
                                 </label>
 
                                 <input
-                                    type="month"
-                                    name="experience_end[]">
+                                        type="month"
+                                        name="experience_end[]">
 
                             </div>
 
@@ -1008,9 +1010,9 @@
                                 </label>
 
                                 <textarea
-                                    name="experience_description[]"
-                                    rows="6"
-                                    placeholder="Describe your work, technologies used and measurable results..."></textarea>
+                                        name="experience_description[]"
+                                        rows="6"
+                                        placeholder="Describe your work, technologies used and measurable results..."></textarea>
 
                             </div>
 
@@ -1018,8 +1020,8 @@
 
 
                         <button
-                            type="button"
-                            class="ai-bullet-btn improveExperienceBtn">
+                                type="button"
+                                class="ai-bullet-btn improveExperienceBtn">
 
                             ✨ Improve Experience Bullets
 
@@ -1063,9 +1065,9 @@
                     </div>
 
                     <button
-                        type="button"
-                        class="add-btn"
-                        id="addProjectBtn">
+                            type="button"
+                            class="add-btn"
+                            id="addProjectBtn">
 
                         + Add Project
 
@@ -1085,8 +1087,8 @@
                             </strong>
 
                             <button
-                                type="button"
-                                class="remove-btn">
+                                    type="button"
+                                    class="remove-btn">
 
                                 🗑
 
@@ -1104,9 +1106,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="project_name[]"
-                                    placeholder="Placement Training Portal">
+                                        type="text"
+                                        name="project_name[]"
+                                        placeholder="Placement Training Portal">
 
                             </div>
 
@@ -1151,9 +1153,9 @@
                                 </label>
 
                                 <input
-                                    type="url"
-                                    name="project_github[]"
-                                    placeholder="https://github.com/...">
+                                        type="url"
+                                        name="project_github[]"
+                                        placeholder="https://github.com/...">
 
                             </div>
 
@@ -1165,9 +1167,9 @@
                                 </label>
 
                                 <input
-                                    type="url"
-                                    name="project_demo[]"
-                                    placeholder="https://...">
+                                        type="url"
+                                        name="project_demo[]"
+                                        placeholder="https://...">
 
                             </div>
 
@@ -1179,9 +1181,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="project_technologies[]"
-                                    placeholder="Flask, MySQL, JavaScript, HTML, CSS">
+                                        type="text"
+                                        name="project_technologies[]"
+                                        placeholder="Flask, MySQL, JavaScript, HTML, CSS">
 
                             </div>
 
@@ -1193,9 +1195,9 @@
                                 </label>
 
                                 <textarea
-                                    name="project_description[]"
-                                    rows="6"
-                                    placeholder="Explain what you built, how you built it and the impact/results..."></textarea>
+                                        name="project_description[]"
+                                        rows="6"
+                                        placeholder="Explain what you built, how you built it and the impact/results..."></textarea>
 
                             </div>
 
@@ -1203,8 +1205,8 @@
 
 
                         <button
-                            type="button"
-                            class="ai-bullet-btn improveProjectBtn">
+                                type="button"
+                                class="ai-bullet-btn improveProjectBtn">
 
                             ✨ Improve Project Description
 
@@ -1244,9 +1246,9 @@
                     </div>
 
                     <button
-                        type="button"
-                        class="add-btn"
-                        id="addCertificationBtn">
+                            type="button"
+                            class="add-btn"
+                            id="addCertificationBtn">
 
                         + Add Certification
 
@@ -1268,9 +1270,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="certification_name[]"
-                                    placeholder="Java Programming">
+                                        type="text"
+                                        name="certification_name[]"
+                                        placeholder="Java Programming">
 
                             </div>
 
@@ -1282,9 +1284,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="certification_org[]"
-                                    placeholder="Organization">
+                                        type="text"
+                                        name="certification_org[]"
+                                        placeholder="Organization">
 
                             </div>
 
@@ -1296,9 +1298,9 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    name="certification_year[]"
-                                    placeholder="2026">
+                                        type="text"
+                                        name="certification_year[]"
+                                        placeholder="2026">
 
                             </div>
 
@@ -1310,9 +1312,9 @@
                                 </label>
 
                                 <input
-                                    type="url"
-                                    name="certification_url[]"
-                                    placeholder="https://...">
+                                        type="url"
+                                        name="certification_url[]"
+                                        placeholder="https://...">
 
                             </div>
 
@@ -1355,9 +1357,9 @@
                     </div>
 
                     <button
-                        type="button"
-                        class="add-btn"
-                        id="addAchievementBtn">
+                            type="button"
+                            class="add-btn"
+                            id="addAchievementBtn">
 
                         + Add Achievement
 
@@ -1377,9 +1379,9 @@
                             </label>
 
                             <textarea
-                                name="achievement[]"
-                                rows="3"
-                                placeholder="e.g. Secured top position in coding competition..."></textarea>
+                                    name="achievement[]"
+                                    rows="3"
+                                    placeholder="e.g. Secured top position in coding competition..."></textarea>
 
                         </div>
 
@@ -1427,9 +1429,9 @@
                         </label>
 
                         <input
-                            type="text"
-                            id="languages"
-                            placeholder="English, Hindi, Marathi">
+                                type="text"
+                                id="languages"
+                                placeholder="English, Hindi, Marathi">
 
                     </div>
 
@@ -1441,9 +1443,9 @@
                         </label>
 
                         <input
-                            type="text"
-                            id="coursework"
-                            placeholder="DSA, DBMS, OS, OOP">
+                                type="text"
+                                id="coursework"
+                                placeholder="DSA, DBMS, OS, OOP">
 
                     </div>
 
@@ -1455,9 +1457,9 @@
                         </label>
 
                         <input
-                            type="text"
-                            id="interests"
-                            placeholder="Technology, Open Source, Problem Solving">
+                                type="text"
+                                id="interests"
+                                placeholder="Technology, Open Source, Problem Solving">
 
                     </div>
 
@@ -1474,9 +1476,9 @@
             <section class="builder-final-actions">
 
                 <button
-                    type="button"
-                    class="secondary-large-btn"
-                    id="clearResumeBtn">
+                        type="button"
+                        class="secondary-large-btn"
+                        id="clearResumeBtn">
 
                     🗑 Clear
 
@@ -1484,9 +1486,9 @@
 
 
                 <button
-                    type="button"
-                    class="secondary-large-btn"
-                    id="saveDraftBtn">
+                        type="button"
+                        class="secondary-large-btn"
+                        id="saveDraftBtn">
 
                     💾 Save Draft
 
@@ -1494,9 +1496,9 @@
 
 
                 <button
-                    type="button"
-                    class="primary-large-btn"
-                    id="generateResumeBtn">
+                        type="button"
+                        class="primary-large-btn"
+                        id="generateResumeBtn">
 
                     🚀 Generate Resume
 
@@ -1555,7 +1557,7 @@
                 <div class="ats-progress">
 
                     <div
-                        id="atsProgressFill">
+                            id="atsProgressFill">
                     </div>
 
                 </div>
@@ -1567,9 +1569,9 @@
 
 
                 <button
-                    type="button"
-                    class="ats-check-btn"
-                    id="verifyResumeBtn">
+                        type="button"
+                        class="ats-check-btn"
+                        id="verifyResumeBtn">
 
                     🤖 Verify Resume
 
@@ -1711,9 +1713,9 @@
 
 
                 <button
-                    type="button"
-                    class="ai-tool-btn"
-                    id="tailorResumeBtn">
+                        type="button"
+                        class="ai-tool-btn"
+                        id="tailorResumeBtn">
 
                     🎯 Tailor Resume to Job
 
@@ -1721,9 +1723,9 @@
 
 
                 <button
-                    type="button"
-                    class="ai-tool-btn"
-                    id="missingKeywordsBtn">
+                        type="button"
+                        class="ai-tool-btn"
+                        id="missingKeywordsBtn">
 
                     🔍 Find Missing Keywords
 
@@ -1731,9 +1733,9 @@
 
 
                 <button
-                    type="button"
-                    class="ai-tool-btn"
-                    id="generateAchievementBtn">
+                        type="button"
+                        class="ai-tool-btn"
+                        id="generateAchievementBtn">
 
                     🏆 Generate Achievement
 
@@ -1741,9 +1743,9 @@
 
 
                 <button
-                    type="button"
-                    class="ai-tool-btn"
-                    id="resumeSuggestionsBtn">
+                        type="button"
+                        class="ai-tool-btn"
+                        id="resumeSuggestionsBtn">
 
                     💡 Get Resume Suggestions
 
@@ -1802,9 +1804,9 @@
 ========================================================== -->
 
 <div
-    class="resume-modal"
-    id="verificationModal"
-    aria-hidden="true">
+        class="resume-modal"
+        id="verificationModal"
+        aria-hidden="true">
 
     <div class="modal-overlay"
          data-close-modal="verificationModal">
@@ -1828,9 +1830,9 @@
             </div>
 
             <button
-                type="button"
-                class="modal-close"
-                data-close-modal="verificationModal">
+                    type="button"
+                    class="modal-close"
+                    data-close-modal="verificationModal">
 
                 ✕
 
@@ -1980,18 +1982,18 @@
         <div class="modal-footer">
 
             <button
-                type="button"
-                class="secondary-large-btn"
-                data-close-modal="verificationModal">
+                    type="button"
+                    class="secondary-large-btn"
+                    data-close-modal="verificationModal">
 
                 Close
 
             </button>
 
             <button
-                type="button"
-                class="primary-large-btn"
-                id="applyAISuggestionsBtn">
+                    type="button"
+                    class="primary-large-btn"
+                    id="applyAISuggestionsBtn">
 
                 ✨ Apply Suggestions
 
@@ -2010,9 +2012,9 @@
 ========================================================== -->
 
 <div
-    class="resume-modal"
-    id="previewModal"
-    aria-hidden="true">
+        class="resume-modal"
+        id="previewModal"
+        aria-hidden="true">
 
     <div class="modal-overlay"
          data-close-modal="previewModal">
@@ -2030,18 +2032,18 @@
             <div>
 
                 <button
-                    type="button"
-                    class="header-btn"
-                    id="printResumeBtn">
+                        type="button"
+                        class="header-btn"
+                        id="printResumeBtn">
 
                     🖨 Print
 
                 </button>
 
                 <button
-                    type="button"
-                    class="modal-close"
-                    data-close-modal="previewModal">
+                        type="button"
+                        class="modal-close"
+                        data-close-modal="previewModal">
 
                     ✕
 
@@ -2053,8 +2055,8 @@
 
 
         <div
-            id="resumePreview"
-            class="resume-preview">
+                id="resumePreview"
+                class="resume-preview">
 
             <!-- JS will generate live resume preview here -->
 
@@ -2087,8 +2089,8 @@
 ========================================================== -->
 
 <div
-    id="resumeToast"
-    class="resume-toast">
+        id="resumeToast"
+        class="resume-toast">
 
 </div>
 
@@ -2099,8 +2101,8 @@
 ========================================================== -->
 
 <div
-    id="resumeLoading"
-    class="resume-loading">
+        id="resumeLoading"
+        class="resume-loading">
 
     <div class="loader-spinner"></div>
 

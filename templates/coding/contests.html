@@ -1,0 +1,704 @@
+{% extends "layout.html" %}
+
+{% block title %}Coding Contests | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    .contest-page {
+        max-width: 1400px;
+        margin: auto;
+        padding: 25px 18px;
+        color: var(--text-color,#1e293b);
+    }
+
+    .contest-hero {
+        background: linear-gradient(120deg,#111827,#312e81,#6d28d9);
+        color: white;
+        padding: 35px;
+        border-radius: 20px;
+        margin-bottom: 25px;
+    }
+
+    .contest-hero h1 {
+        font-size: 30px;
+        font-weight: 850;
+    }
+
+    .contest-hero p {
+        color: #ddd6fe;
+        max-width: 650px;
+    }
+
+    .contest-stats {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 17px;
+        margin-bottom: 27px;
+    }
+
+    .stat-card {
+        background: var(--card-bg,#fff);
+        border: 1px solid var(--border-color,#eee);
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .stat-card i {
+        font-size: 21px;
+        color: #6366f1;
+    }
+
+    .stat-card h2 {
+        font-size: 27px;
+        font-weight: 800;
+        margin: 9px 0 3px;
+    }
+
+    .stat-card p {
+        color: #888;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .contest-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .contest-tab {
+        padding: 10px 17px;
+        border-radius: 9px;
+        border: 1px solid var(--border-color,#ddd);
+        background: var(--card-bg,#fff);
+        color: var(--text-color,#333);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .contest-tab.active,
+    .contest-tab:hover {
+        background: #4f46e5;
+        color: white;
+        border-color: #4f46e5;
+    }
+
+    .contest-section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 25px 0 17px;
+    }
+
+    .contest-section-title h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .contest-grid {
+        display: grid;
+        grid-template-columns: repeat(2,1fr);
+        gap: 17px;
+    }
+
+    .contest-card {
+        background: var(--card-bg,#fff);
+        border: 1px solid var(--border-color,#e5e7eb);
+        border-radius: 15px;
+        padding: 22px;
+        transition: .2s;
+    }
+
+    .contest-card:hover {
+        transform: translateY(-3px);
+        border-color: #818cf8;
+        box-shadow: 0 8px 20px rgba(0,0,0,.06);
+    }
+
+    .contest-card-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .contest-status {
+        font-size: 11px;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-weight: 800;
+    }
+
+    .upcoming {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .live {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .completed {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .contest-card h3 {
+        font-size: 19px;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .contest-description {
+        font-size: 13px;
+        color: #888;
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    .contest-details {
+        display: grid;
+        grid-template-columns: repeat(2,1fr);
+        gap: 14px;
+        margin-bottom: 19px;
+    }
+
+    .detail-item {
+        font-size: 12px;
+        color: #888;
+    }
+
+    .detail-item i {
+        color: #6366f1;
+        margin-right: 5px;
+    }
+
+    .detail-item strong {
+        display: block;
+        color: var(--text-color,#333);
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .countdown {
+        background: rgba(99,102,241,.09);
+        color: #6366f1;
+        padding: 11px;
+        text-align: center;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 16px;
+    }
+
+    .contest-actions {
+        display: flex;
+        gap: 9px;
+    }
+
+    .contest-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        flex: 1;
+        padding: 11px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 750;
+        border: none;
+        cursor: pointer;
+    }
+
+    .primary-btn {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .primary-btn:hover {
+        background: #3730a3;
+        color: white;
+    }
+
+    .secondary-btn {
+        background: #eef2ff;
+        color: #4338ca;
+    }
+
+    .leaderboard-panel {
+        background: var(--card-bg,#fff);
+        border: 1px solid var(--border-color,#eee);
+        border-radius: 15px;
+        padding: 22px;
+        margin-top: 30px;
+    }
+
+    .leaderboard-panel h2 {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .leaderboard-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .leaderboard-table th,
+    .leaderboard-table td {
+        padding: 14px 10px;
+        border-bottom: 1px solid var(--border-color,#eee);
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .leaderboard-table th {
+        color: #888;
+    }
+
+    .rank {
+        font-weight: 850;
+        color: #6366f1;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 45px 15px;
+        border: 1px solid var(--border-color,#eee);
+        border-radius: 14px;
+        background: var(--card-bg,#fff);
+    }
+
+    .empty-state i {
+        font-size: 38px;
+        color: #a5b4fc;
+        margin-bottom: 15px;
+    }
+
+    @media(max-width:900px) {
+        .contest-stats {
+            grid-template-columns: repeat(2,1fr);
+        }
+
+        .contest-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width:550px) {
+        .contest-hero {
+            padding: 25px 19px;
+        }
+
+        .contest-hero h1 {
+            font-size: 24px;
+        }
+
+        .contest-stats {
+            gap: 10px;
+        }
+
+        .contest-card {
+            padding: 16px;
+        }
+
+        .contest-actions {
+            flex-direction: column;
+        }
+
+        .leaderboard-panel {
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="contest-page">
+
+    <!-- HERO -->
+
+    <section class="contest-hero">
+
+        <h1>
+            <i class="fa-solid fa-trophy"></i>
+            Coding Contest Arena
+        </h1>
+
+        <p>
+            Challenge yourself with programming contests.
+            Compete with other developers, improve your coding
+            speed and test your problem-solving abilities.
+        </p>
+
+        <a href="{{ url_for('coding.dashboard') }}"
+           class="contest-btn secondary-btn"
+           style="flex:0 0 auto;display:inline-flex;margin-top:12px;">
+            <i class="fa-solid fa-arrow-left"></i>
+            Coding Dashboard
+        </a>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <div class="contest-stats">
+
+        <div class="stat-card">
+            <i class="fa-solid fa-calendar-days"></i>
+            <h2>{{ stats.total|default(0) }}</h2>
+            <p>Total Contests</p>
+        </div>
+
+        <div class="stat-card">
+            <i class="fa-solid fa-bolt"></i>
+            <h2>{{ stats.live|default(0) }}</h2>
+            <p>Live Contests</p>
+        </div>
+
+        <div class="stat-card">
+            <i class="fa-solid fa-user-group"></i>
+            <h2>{{ stats.participated|default(0) }}</h2>
+            <p>Participated</p>
+        </div>
+
+        <div class="stat-card">
+            <i class="fa-solid fa-medal"></i>
+            <h2>{{ stats.wins|default(0) }}</h2>
+            <p>Top Rankings</p>
+        </div>
+
+    </div>
+
+
+    <!-- TABS -->
+
+    <div class="contest-tabs">
+
+        <a href="{{ url_for('coding.contests', status='all') }}"
+           class="contest-tab {% if selected_status == 'all' %}active{% endif %}">
+            All Contests
+        </a>
+
+        <a href="{{ url_for('coding.contests', status='upcoming') }}"
+           class="contest-tab {% if selected_status == 'upcoming' %}active{% endif %}">
+            Upcoming
+        </a>
+
+        <a href="{{ url_for('coding.contests', status='live') }}"
+           class="contest-tab {% if selected_status == 'live' %}active{% endif %}">
+            Live Now
+        </a>
+
+        <a href="{{ url_for('coding.contests', status='completed') }}"
+           class="contest-tab {% if selected_status == 'completed' %}active{% endif %}">
+            Completed
+        </a>
+
+    </div>
+
+
+    <!-- CONTEST LIST -->
+
+    <div class="contest-section-title">
+
+        <h2>
+            <i class="fa-solid fa-code"></i>
+            Available Contests
+        </h2>
+
+        <span style="font-size:13px;color:#888;">
+            {{ contests|length }} contests
+        </span>
+
+    </div>
+
+
+    <div class="contest-grid">
+
+        {% for contest in contests %}
+
+        <article class="contest-card">
+
+            <div class="contest-card-top">
+
+                <span class="contest-status
+                    {% if contest.status == 'live' %}live
+                    {% elif contest.status == 'completed' %}completed
+                    {% else %}upcoming{% endif %}">
+
+                    {{ contest.status|upper }}
+
+                </span>
+
+                <span style="font-size:12px;color:#888;">
+                    #{{ contest.id }}
+                </span>
+
+            </div>
+
+
+            <h3>{{ contest.title }}</h3>
+
+            <p class="contest-description">
+                {{ contest.description|default('Participate in this coding contest and improve your programming skills.') }}
+            </p>
+
+
+            <div class="contest-details">
+
+                <div class="detail-item">
+                    <i class="fa-regular fa-calendar"></i>
+                    Start Date
+
+                    <strong>{{ contest.start_time }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <i class="fa-regular fa-clock"></i>
+                    Duration
+
+                    <strong>{{ contest.duration }} Minutes</strong>
+                </div>
+
+                <div class="detail-item">
+                    <i class="fa-solid fa-users"></i>
+                    Participants
+
+                    <strong>{{ contest.participants|default(0) }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <i class="fa-solid fa-code"></i>
+                    Questions
+
+                    <strong>{{ contest.total_questions|default(0) }}</strong>
+                </div>
+
+            </div>
+
+
+            {% if contest.status == 'upcoming' %}
+
+            <div class="countdown"
+                 data-start="{{ contest.start_time_iso }}">
+                <i class="fa-solid fa-hourglass-half"></i>
+                <span class="timer-text">Loading countdown...</span>
+            </div>
+
+            {% endif %}
+
+
+            <div class="contest-actions">
+
+                {% if contest.status == 'upcoming' %}
+
+                {% if contest.is_registered %}
+
+                <span class="contest-btn secondary-btn">
+                        <i class="fa-solid fa-check"></i>
+                        Registered
+                    </span>
+
+                {% else %}
+
+                <form method="POST"
+                      action="{{ url_for('coding.join_contest', contest_id=contest.id) }}"
+                      style="flex:1;">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+                    <button type="submit"
+                            class="contest-btn primary-btn"
+                            style="width:100%;">
+
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Join Contest
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+                {% elif contest.status == 'live' %}
+
+                <a href="{{ url_for('coding.contest_detail', contest_id=contest.id) }}"
+                   class="contest-btn primary-btn">
+
+                    <i class="fa-solid fa-play"></i>
+                    Enter Contest
+
+                </a>
+
+                {% else %}
+
+                <a href="{{ url_for('coding.contest_result', contest_id=contest.id) }}"
+                   class="contest-btn secondary-btn">
+
+                    <i class="fa-solid fa-chart-column"></i>
+                    View Results
+
+                </a>
+
+                {% endif %}
+
+                <a href="{{ url_for('coding.contest_detail', contest_id=contest.id) }}"
+                   class="contest-btn secondary-btn">
+
+                    Details
+
+                </a>
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <div class="empty-state" style="grid-column:1/-1;">
+
+            <i class="fa-solid fa-calendar-xmark"></i>
+
+            <h3>No Contests Available</h3>
+
+            <p>There are no contests in this category right now.</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- LEADERBOARD -->
+
+    <section class="leaderboard-panel">
+
+        <h2>
+            <i class="fa-solid fa-ranking-star"></i>
+            Top Contest Performers
+        </h2>
+
+        {% if leaderboard %}
+
+        <table class="leaderboard-table">
+
+            <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Participant</th>
+                <th>Contests</th>
+                <th>Points</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            {% for user in leaderboard %}
+
+            <tr>
+
+                <td class="rank">
+                    #{{ loop.index }}
+                </td>
+
+                <td>
+                    <strong>{{ user.name }}</strong>
+                </td>
+
+                <td>{{ user.contests }}</td>
+
+                <td>
+                    <strong>{{ user.points }}</strong>
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty-state">
+            <i class="fa-solid fa-ranking-star"></i>
+            <h3>Leaderboard Coming Soon</h3>
+            <p>Participate in contests to appear on the leaderboard.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<!-- COUNTDOWN SCRIPT -->
+
+<script>
+
+    function updateContestTimers() {
+
+        document.querySelectorAll(".countdown").forEach(function(element) {
+
+            const start = new Date(element.dataset.start).getTime();
+
+            const now = Date.now();
+
+            const distance = start - now;
+
+            const text = element.querySelector(".timer-text");
+
+            if (isNaN(start)) {
+                text.textContent = "Start time unavailable";
+                return;
+            }
+
+            if (distance <= 0) {
+                text.textContent = "Starting / Refresh to update status";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+
+            const hours = Math.floor(
+                (distance % (1000 * 60 * 60 * 24)) /
+                (1000 * 60 * 60)
+            );
+
+            const minutes = Math.floor(
+                (distance % (1000 * 60 * 60)) /
+                (1000 * 60)
+            );
+
+            const seconds = Math.floor(
+                (distance % (1000 * 60)) / 1000
+            );
+
+            text.textContent =
+                `${days}d ${hours}h ${minutes}m ${seconds}s`;
+
+        });
+
+    }
+
+    updateContestTimers();
+
+    setInterval(updateContestTimers,1000);
+
+</script>
+
+{% endblock %}

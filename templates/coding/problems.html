@@ -1,0 +1,1128 @@
+{% extends "layout.html" %}
+
+{% block title %}Coding Practice | PlacementPro{% endblock %}
+
+{% block css %}
+
+<style>
+
+    /* =====================================================
+       CODING HUB - GLOBAL
+    ===================================================== */
+
+    .coding-page {
+        max-width: 1350px;
+        margin: 28px auto;
+        padding: 0 20px 55px;
+        color: #172033;
+    }
+
+    .coding-page * {
+        box-sizing: border-box;
+    }
+
+    /* =====================================================
+       NAVIGATION
+    ===================================================== */
+
+    .coding-nav-wrapper {
+        position: sticky;
+        top: 65px;
+        z-index: 100;
+        margin-bottom: 25px;
+    }
+
+    .coding-nav {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 11px;
+        background: #fff;
+        border: 1px solid #e8edf5;
+        border-radius: 16px;
+        box-shadow: 0 5px 22px rgba(20,30,60,.06);
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .coding-nav a {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        color: #64748b;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 750;
+        border-radius: 10px;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+    .coding-nav a:hover {
+        color: #4361ee;
+        background: #f0f3ff;
+    }
+
+    .coding-nav a.active {
+        color: #fff;
+        background: linear-gradient(120deg,#4361ee,#7958ef);
+    }
+
+    .nav-icon {
+        font-size: 16px;
+    }
+
+    /* =====================================================
+       HERO
+    ===================================================== */
+
+    .coding-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 38px;
+        border-radius: 24px;
+        color: #fff;
+        background: linear-gradient(120deg,#253fc9,#7958ef);
+        margin-bottom: 25px;
+        box-shadow: 0 12px 35px rgba(67,97,238,.18);
+    }
+
+    .coding-hero::before {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -80px;
+        top: -130px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.10);
+    }
+
+    .coding-hero::after {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        right: 100px;
+        bottom: -140px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.08);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-label {
+        display: inline-flex;
+        padding: 8px 14px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.16);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 18px;
+    }
+
+    .coding-hero h1 {
+        font-size: 34px;
+        font-weight: 850;
+        margin-bottom: 12px;
+        color: white;
+    }
+
+    .coding-hero p {
+        max-width: 650px;
+        color: rgba(255,255,255,.88);
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 22px;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .hero-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 19px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        transition: .2s;
+    }
+
+    .hero-btn-primary {
+        background: #fff;
+        color: #4361ee;
+    }
+
+    .hero-btn-primary:hover {
+        color: #253fc9;
+        transform: translateY(-2px);
+    }
+
+    .hero-btn-outline {
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.5);
+        background: rgba(255,255,255,.10);
+    }
+
+    .hero-btn-outline:hover {
+        color: #fff;
+        background: rgba(255,255,255,.20);
+    }
+
+    /* =====================================================
+       SECTION COMMON
+    ===================================================== */
+
+    .section-block {
+        margin-bottom: 30px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 17px;
+    }
+
+    .section-heading h2 {
+        font-size: 21px;
+        font-weight: 850;
+        color: #172033;
+        margin: 0;
+    }
+
+    .section-heading p {
+        color: #8994a7;
+        font-size: 12px;
+        margin: 5px 0 0;
+    }
+
+    .section-count {
+        padding: 7px 12px;
+        border-radius: 30px;
+        color: #4361ee;
+        background: #eef1ff;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    /* =====================================================
+       STATISTICS
+    ===================================================== */
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 17px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 22px;
+        background: #fff;
+        border: 1px solid #e9edf5;
+        border-radius: 17px;
+        box-shadow: 0 5px 20px rgba(20,30,60,.035);
+        transition: .2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 25px rgba(20,30,60,.07);
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        font-size: 23px;
+        background: #eef1ff;
+    }
+
+    .stat-card:nth-child(2) .stat-icon {
+        background: #e8f8ef;
+    }
+
+    .stat-card:nth-child(3) .stat-icon {
+        background: #fff4df;
+    }
+
+    .stat-info span {
+        display: block;
+        font-size: 12px;
+        color: #8490a3;
+        font-weight: 650;
+    }
+
+    .stat-info h3 {
+        font-size: 25px;
+        font-weight: 850;
+        margin: 5px 0 0;
+        color: #172033;
+    }
+
+    /* =====================================================
+       QUICK ACCESS
+    ===================================================== */
+
+    .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 15px;
+    }
+
+    .quick-card {
+        display: block;
+        text-decoration: none;
+        color: #172033;
+        background: #fff;
+        border: 1px solid #e8edf5;
+        padding: 20px;
+        border-radius: 17px;
+        transition: .22s;
+        min-height: 145px;
+    }
+
+    .quick-card:hover {
+        transform: translateY(-4px);
+        border-color: #4361ee;
+        box-shadow: 0 10px 25px rgba(40,60,120,.08);
+        color: #172033;
+    }
+
+    .quick-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        font-size: 21px;
+        background: #eef1ff;
+        margin-bottom: 13px;
+    }
+
+    .quick-card h3 {
+        font-size: 14px;
+        font-weight: 850;
+        margin-bottom: 6px;
+    }
+
+    .quick-card p {
+        font-size: 11px;
+        line-height: 1.6;
+        color: #8792a5;
+        margin: 0;
+    }
+
+    /* =====================================================
+       FILTER
+    ===================================================== */
+
+    .filter-box {
+        padding: 23px;
+        border: 1px solid #e8edf5;
+        border-radius: 18px;
+        background: #fff;
+        margin-bottom: 25px;
+    }
+
+    .filter-title {
+        font-size: 17px;
+        font-weight: 850;
+        margin-bottom: 17px;
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto auto;
+        gap: 12px;
+    }
+
+    .filter-form select {
+        width: 100%;
+        min-width: 0;
+        padding: 12px 14px;
+        border: 1px solid #dfe5ef;
+        border-radius: 10px;
+        background: #fff;
+        color: #344054;
+        outline: none;
+        font-size: 13px;
+    }
+
+    .filter-form select:focus {
+        border-color: #4361ee;
+        box-shadow: 0 0 0 3px rgba(67,97,238,.09);
+    }
+
+    .btn-filter,
+    .btn-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .btn-filter {
+        color: #fff;
+        background: #4361ee;
+    }
+
+    .btn-filter:hover {
+        background: #304bd0;
+        color: white;
+    }
+
+    .btn-reset {
+        color: #344054;
+        background: #eef1f7;
+    }
+
+    .btn-reset:hover {
+        background: #e1e7f0;
+        color: #172033;
+    }
+
+    /* =====================================================
+       QUESTION LIST
+    ===================================================== */
+
+    .question-list {
+        display: grid;
+        gap: 15px;
+    }
+
+    .question-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 23px;
+        background: #fff;
+        border: 1px solid #e9edf5;
+        border-radius: 17px;
+        transition: .22s;
+    }
+
+    .question-card:hover {
+        transform: translateY(-3px);
+        border-color: #aab8ff;
+        box-shadow: 0 10px 25px rgba(40,60,120,.07);
+    }
+
+    .question-left {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .question-number {
+        color: #4361ee;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: .6px;
+        margin-bottom: 8px;
+    }
+
+    .question-title {
+        color: #172033;
+        font-size: 17px;
+        font-weight: 850;
+        margin-bottom: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .question-description {
+        color: #8490a3;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 13px;
+    }
+
+    .question-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tag {
+        display: inline-flex;
+        padding: 6px 11px;
+        border-radius: 30px;
+        background: #eef1ff;
+        color: #4361ee;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .difficulty {
+        background: #e8f8ee;
+        color: #16834a;
+    }
+
+    .difficulty-medium {
+        background: #fff4df;
+        color: #b7791f;
+    }
+
+    .difficulty-hard {
+        background: #ffe9e9;
+        color: #d33b3b;
+    }
+
+    .solve-btn {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 19px;
+        border-radius: 11px;
+        color: #fff;
+        background: #4361ee;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 850;
+        transition: .2s;
+    }
+
+    .solve-btn:hover {
+        color: #fff;
+        background: #304bd0;
+        transform: translateY(-2px);
+    }
+
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
+
+    .empty-state {
+        padding: 65px 20px;
+        text-align: center;
+        background: #fff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 18px;
+    }
+
+    .empty-icon {
+        font-size: 42px;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+        font-size: 19px;
+        font-weight: 850;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #8490a3;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+
+    @media(max-width: 1000px) {
+
+        .quick-grid {
+            grid-template-columns: repeat(2,1fr);
+        }
+
+    }
+
+    @media(max-width: 768px) {
+
+        .coding-nav-wrapper {
+            top: 55px;
+        }
+
+        .coding-hero {
+            padding: 27px 23px;
+        }
+
+        .coding-hero h1 {
+            font-size: 26px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+
+        .question-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .solve-btn {
+            width: 100%;
+        }
+
+        .section-heading {
+            align-items: flex-start;
+        }
+
+    }
+
+    @media(max-width: 480px) {
+
+        .coding-page {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .quick-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .coding-hero h1 {
+            font-size: 23px;
+        }
+
+        .hero-actions {
+            flex-direction: column;
+        }
+
+        .hero-btn {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="coding-page">
+
+
+    <!-- =================================================
+         CODING NAVIGATION
+    ================================================== -->
+
+    <div class="coding-nav-wrapper">
+
+        <nav class="coding-nav">
+
+            <a href="{{ url_for('coding_hub') }}">
+                <span class="nav-icon">🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('coding_practice') }}"
+               class="active">
+                <span class="nav-icon">💻</span>
+                Practice
+            </a>
+
+            <a href="{{ url_for('coding_center_home') }}">
+                <span class="nav-icon">🚀</span>
+                Coding Center
+            </a>
+
+            <a href="{{ url_for('technical_tests') }}">
+                <span class="nav-icon">📝</span>
+                Technical Tests
+            </a>
+
+            <a href="{{ url_for('notes') }}">
+                <span class="nav-icon">📚</span>
+                Notes
+            </a>
+
+            <a href="{{ url_for('study_materials') }}">
+                <span class="nav-icon">🎓</span>
+                Study Material
+            </a>
+
+            <a href="{{ url_for('leaderboard') }}">
+                <span class="nav-icon">🏆</span>
+                Leaderboard
+            </a>
+
+        </nav>
+
+    </div>
+
+
+    <!-- =================================================
+         HERO
+    ================================================== -->
+
+    <section class="coding-hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                PLACEMENTPRO • DEVELOPER ZONE
+            </span>
+
+            <h1>Master Your Coding Skills 💻</h1>
+
+            <p>
+                Practice programming problems, improve your
+                problem-solving skills, prepare for technical
+                interviews and become placement ready.
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="#problems"
+                   class="hero-btn hero-btn-primary">
+
+                    Start Practicing →
+                </a>
+
+                <a href="{{ url_for('technical_tests') }}"
+                   class="hero-btn hero-btn-outline">
+
+                    Take Technical Test
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         STATISTICS
+    ================================================== -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-icon">💻</div>
+
+            <div class="stat-info">
+
+                <span>Available Questions</span>
+
+                <h3>{{ questions|length }}</h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">📂</div>
+
+            <div class="stat-info">
+
+                <span>Programming Categories</span>
+
+                <h3>{{ categories|length }}</h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">🎯</div>
+
+            <div class="stat-info">
+
+                <span>Difficulty Levels</span>
+
+                <h3>{{ levels|length }}</h3>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         QUICK ACCESS
+    ================================================== -->
+
+    <section class="section-block">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>Quick Access</h2>
+
+                <p>Explore all your coding preparation sections.</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="quick-grid">
+
+
+            <a href="{{ url_for('coding_hub') }}"
+               class="quick-card">
+
+                <div class="quick-icon">🏠</div>
+
+                <h3>Coding Dashboard</h3>
+
+                <p>
+                    View your coding hub and access practice features.
+                </p>
+
+            </a>
+
+
+            <a href="{{ url_for('coding_center_home') }}"
+               class="quick-card">
+
+                <div class="quick-icon">🚀</div>
+
+                <h3>Advanced Coding Center</h3>
+
+                <p>
+                    Explore structured programming subjects and topics.
+                </p>
+
+            </a>
+
+
+            <a href="{{ url_for('technical_tests') }}"
+               class="quick-card">
+
+                <div class="quick-icon">📝</div>
+
+                <h3>Technical Tests</h3>
+
+                <p>
+                    Prepare for technical assessments and coding rounds.
+                </p>
+
+            </a>
+
+
+            <a href="{{ url_for('notes') }}"
+               class="quick-card">
+
+                <div class="quick-icon">📚</div>
+
+                <h3>Coding Notes</h3>
+
+                <p>
+                    Access your notes and learning resources.
+                </p>
+
+            </a>
+
+
+            <a href="{{ url_for('study_materials') }}"
+               class="quick-card">
+
+                <div class="quick-icon">🎓</div>
+
+                <h3>Study Materials</h3>
+
+                <p>
+                    Learn programming with study materials.
+                </p>
+
+            </a>
+
+
+            <a href="{{ url_for('leaderboard') }}"
+               class="quick-card">
+
+                <div class="quick-icon">🏆</div>
+
+                <h3>Leaderboard</h3>
+
+                <p>
+                    Explore rankings and compete with other learners.
+                </p>
+
+            </a>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         FILTER
+    ================================================== -->
+
+    <section class="filter-box">
+
+        <div class="filter-title">
+            🔎 Find Your Coding Challenge
+        </div>
+
+
+        <form method="GET"
+              action="{{ url_for('coding_practice') }}"
+              class="filter-form">
+
+
+            <select name="category">
+
+                <option value="">
+                    All Categories
+                </option>
+
+                {% for cat in categories %}
+
+                <option value="{{ cat }}"
+                        {% if selected_category == cat %}
+                        selected
+                        {% endif %}>
+
+                    {{ cat }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <select name="level">
+
+                <option value="">
+                    All Difficulty Levels
+                </option>
+
+                {% for lvl in levels %}
+
+                <option value="{{ lvl }}"
+                        {% if selected_level == lvl %}
+                        selected
+                        {% endif %}>
+
+                    {{ lvl }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <button type="submit" class="btn-filter">
+
+                Apply Filters
+
+            </button>
+
+
+            <a href="{{ url_for('coding_practice') }}"
+               class="btn-reset">
+
+                Reset
+
+            </a>
+
+        </form>
+
+    </section>
+
+
+    <!-- =================================================
+         CODING QUESTIONS
+    ================================================== -->
+
+    <section class="section-block" id="problems">
+
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>Explore Coding Problems</h2>
+
+                <p>
+                    Select a problem and start improving your skills.
+                </p>
+
+            </div>
+
+
+            <span class="section-count">
+
+                {{ questions|length }} Problems
+
+            </span>
+
+        </div>
+
+
+        {% if questions %}
+
+
+        <div class="question-list">
+
+
+            {% for question in questions %}
+
+
+            <article class="question-card">
+
+
+                <div class="question-left">
+
+
+                    <div class="question-number">
+
+                        PROBLEM #{{ question.id }}
+
+                    </div>
+
+
+                    <div class="question-title">
+
+                        {{ question.title }}
+
+                    </div>
+
+
+                    <div class="question-description">
+
+                        {{ question.description
+                        |striptags
+                        |truncate(180) }}
+
+                    </div>
+
+
+                    <div class="question-tags">
+
+
+                        {% if question.category %}
+
+                        <span class="tag">
+
+                                        📂 {{ question.category }}
+
+                                    </span>
+
+                        {% endif %}
+
+
+                        {% if question.difficulty %}
+
+                        {% set difficulty =
+                        question.difficulty|lower %}
+
+
+                        <span class="tag
+                                        {% if difficulty == 'medium' %}
+                                            difficulty-medium
+                                        {% elif difficulty == 'hard' %}
+                                            difficulty-hard
+                                        {% else %}
+                                            difficulty
+                                        {% endif %}">
+
+                                        {{ question.difficulty }}
+
+                                    </span>
+
+                        {% endif %}
+
+
+                    </div>
+
+                </div>
+
+
+                <a href="{{ url_for(
+                            'coding_question',
+                            question_id=question.id
+                        ) }}"
+                   class="solve-btn">
+
+                    Solve Problem →
+
+                </a>
+
+
+            </article>
+
+
+            {% endfor %}
+
+
+        </div>
+
+
+        {% else %}
+
+
+        <div class="empty-state">
+
+            <div class="empty-icon">🔍</div>
+
+            <h3>No Coding Problems Found</h3>
+
+            <p>
+                No questions are available for the selected
+                category or difficulty.
+            </p>
+
+            <a href="{{ url_for('coding_practice') }}"
+               class="btn-filter">
+
+                View All Problems
+
+            </a>
+
+        </div>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+</div>
+
+{% endblock %}

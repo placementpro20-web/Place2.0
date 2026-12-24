@@ -55,9 +55,9 @@
             padding: 42px 7%;
             color: white;
             background:
-                radial-gradient(circle at 15% 15%, rgba(49, 102, 255, .4), transparent 35%),
-                radial-gradient(circle at 85% 80%, rgba(113, 61, 255, .35), transparent 35%),
-                linear-gradient(140deg, #07112f 0%, #101e50 55%, #101447 100%);
+                    radial-gradient(circle at 15% 15%, rgba(49, 102, 255, .4), transparent 35%),
+                    radial-gradient(circle at 85% 80%, rgba(113, 61, 255, .35), transparent 35%),
+                    linear-gradient(140deg, #07112f 0%, #101e50 55%, #101447 100%);
         }
 
         .login-left::before,
@@ -283,9 +283,9 @@
             min-height: 100vh;
             padding: 45px 7%;
             background:
-                radial-gradient(circle at 90% 10%, rgba(94, 137, 255, .09), transparent 32%),
-                radial-gradient(circle at 10% 90%, rgba(137, 99, 255, .07), transparent 30%),
-                #f7f9fd;
+                    radial-gradient(circle at 90% 10%, rgba(94, 137, 255, .09), transparent 32%),
+                    radial-gradient(circle at 10% 90%, rgba(137, 99, 255, .07), transparent 30%),
+                    #f7f9fd;
         }
 
         .login-card {
@@ -929,7 +929,7 @@
             <div class="login-heading">
                 <span class="welcome-label">WELCOME BACK</span>
                 <h1>Sign in to your account</h1>
-                <p>Enter your credentials to access your placement dashboard.</p>
+                <p>Enter your email address and we will send you a secure one-time verification code.</p>
             </div>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -974,32 +974,16 @@
                     <label for="email">Email Address</label>
                     <div class="input-box">
                         <i class="far fa-envelope"></i>
-                        <input type="email" id="email" name="email" placeholder="Enter your email address" autocomplete="email" required>
+                        <input type="email" id="email" name="email" placeholder="Enter your registered email address" autocomplete="email" maxlength="254" required>
                     </div>
                 </div>
 
-                <div class="input-group">
-                    <label for="password">Password</label>
-                    <div class="input-box">
-                        <i class="fas fa-lock"></i>
-                        <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-                        <button type="button" class="toggle-password" id="togglePassword" aria-label="Show password">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="login-options">
-                    <label class="remember">
-                        <input type="checkbox" name="remember" value="on">
-                        <span>Remember me</span>
-                    </label>
-
-                    <a href="/forgot_password" class="forgot-link">Forgot password?</a>
-                </div>
+                <p class="login-help-text" style="font-size:13px;color:#77819a;margin:8px 0 18px;line-height:1.5;">
+                    A 6-digit OTP will be sent to your registered email address. No password is required.
+                </p>
 
                 <button type="submit" class="login-btn" id="loginButton">
-                    <span>Sign In</span>
+                    <span>Send Verification Code</span>
                     <i class="fas fa-arrow-right"></i>
                 </button>
 

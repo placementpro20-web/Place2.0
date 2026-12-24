@@ -1,0 +1,725 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ problem.title }} | Coding Practice{% endblock %}
+
+{% block css %}
+<style>
+    .coding-workspace {
+        max-width: 1500px;
+        margin: auto;
+        padding: 22px 16px;
+        color: var(--text-color,#1e293b);
+    }
+
+    .workspace-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .back-link {
+        color: #6366f1;
+        text-decoration: none;
+        font-weight: 650;
+        font-size: 14px;
+    }
+
+    .problem-title {
+        font-size: 25px;
+        font-weight: 800;
+        margin: 12px 0;
+    }
+
+    .difficulty {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .easy {background:#dcfce7;color:#15803d;}
+    .medium {background:#fef3c7;color:#b45309;}
+    .hard {background:#fee2e2;color:#b91c1c;}
+
+    .workspace-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .workspace-panel {
+        background: var(--card-bg,#fff);
+        border: 1px solid var(--border-color,#e5e7eb);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .panel-header {
+        padding: 16px 19px;
+        border-bottom: 1px solid var(--border-color,#eee);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .panel-header h3 {
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .problem-content {
+        padding: 23px;
+    }
+
+    .problem-content h4 {
+        font-size: 16px;
+        font-weight: 750;
+        margin: 23px 0 10px;
+    }
+
+    .problem-content h4:first-child {
+        margin-top: 0;
+    }
+
+    .problem-content p,
+    .problem-content li {
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--text-color,#475569);
+    }
+
+    .problem-content pre {
+        background: #111827;
+        color: #e5e7eb;
+        padding: 15px;
+        border-radius: 9px;
+        overflow-x: auto;
+        font-size: 13px;
+    }
+
+    .problem-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+    .meta-tag {
+        padding: 6px 10px;
+        background: rgba(99,102,241,.1);
+        color: #6366f1;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .editor-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 13px 15px;
+        border-bottom: 1px solid var(--border-color,#eee);
+    }
+
+    .editor-toolbar select {
+        padding: 9px 12px;
+        border: 1px solid var(--border-color,#ddd);
+        border-radius: 7px;
+        background: var(--card-bg,#fff);
+        color: var(--text-color,#222);
+    }
+
+    .editor-container {
+        background: #111827;
+        padding: 15px;
+    }
+
+    #codeEditor {
+        width: 100%;
+        min-height: 400px;
+        resize: vertical;
+        background: #111827;
+        color: #d1fae5;
+        border: none;
+        outline: none;
+        font-family: Consolas,monospace;
+        font-size: 14px;
+        line-height: 1.7;
+        tab-size: 4;
+    }
+
+    .editor-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px;
+        border-top: 1px solid var(--border-color,#eee);
+    }
+
+    .action-group {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .run-btn {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .submit-btn {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .reset-btn {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .action-btn:hover {
+        opacity: .85;
+    }
+
+    .output-panel {
+        margin-top: 18px;
+    }
+
+    .output-content {
+        padding: 18px;
+        min-height: 110px;
+    }
+
+    .output-content pre {
+        background: #111827;
+        color: #d1fae5;
+        padding: 15px;
+        border-radius: 9px;
+        min-height: 70px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+    }
+
+    .output-status {
+        font-size: 13px;
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .status-success {color:#16a34a;}
+    .status-error {color:#dc2626;}
+
+    .testcase-section {
+        padding: 18px;
+        border-top: 1px solid var(--border-color,#eee);
+    }
+
+    .testcase {
+        background: rgba(148,163,184,.08);
+        border: 1px solid var(--border-color,#eee);
+        padding: 13px;
+        border-radius: 9px;
+        margin-bottom: 12px;
+    }
+
+    .testcase strong {
+        font-size: 13px;
+    }
+
+    .testcase pre {
+        margin: 8px 0 0;
+        background: #111827;
+        color: #e5e7eb;
+        padding: 10px;
+        border-radius: 6px;
+        overflow-x: auto;
+    }
+
+    .loading {
+        opacity: .6;
+        pointer-events: none;
+    }
+
+    @media(max-width:900px) {
+        .workspace-grid {
+            grid-template-columns: 1fr;
+        }
+
+        #codeEditor {
+            min-height: 320px;
+        }
+    }
+
+    @media(max-width:550px) {
+        .problem-title {
+            font-size: 21px;
+        }
+
+        .problem-content {
+            padding: 16px;
+        }
+
+        .editor-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .action-group {
+            width: 100%;
+        }
+
+        .action-btn {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="coding-workspace">
+
+    <!-- HEADER -->
+
+    <div class="workspace-header">
+
+        <div>
+            <a href="{{ url_for('coding.problems') }}" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Problems
+            </a>
+
+            <h1 class="problem-title">
+                {{ problem.title }}
+            </h1>
+
+            <div class="problem-meta">
+
+                <span class="difficulty
+                    {% if problem.level|lower == 'easy' %}easy
+                    {% elif problem.level|lower == 'medium' %}medium
+                    {% else %}hard{% endif %}">
+                    {{ problem.level }}
+                </span>
+
+                <span class="meta-tag">
+                    {{ problem.category }}
+                </span>
+
+                <span class="meta-tag">
+                    Problem #{{ problem.id }}
+                </span>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="workspace-grid">
+
+        <!-- LEFT: PROBLEM DESCRIPTION -->
+
+        <section>
+
+            <div class="workspace-panel">
+
+                <div class="panel-header">
+                    <h3>
+                        <i class="fa-solid fa-file-lines"></i>
+                        Problem Description
+                    </h3>
+                </div>
+
+                <div class="problem-content">
+
+                    <h4>Problem Statement</h4>
+
+                    <p>
+                        {{ problem.description }}
+                    </p>
+
+
+                    {% if problem.input_format %}
+
+                    <h4>Input Format</h4>
+
+                    <p>{{ problem.input_format }}</p>
+
+                    {% endif %}
+
+
+                    {% if problem.output_format %}
+
+                    <h4>Output Format</h4>
+
+                    <p>{{ problem.output_format }}</p>
+
+                    {% endif %}
+
+
+                    {% if problem.constraints %}
+
+                    <h4>Constraints</h4>
+
+                    <pre>{{ problem.constraints }}</pre>
+
+                    {% endif %}
+
+
+                    <h4>
+                        <i class="fa-solid fa-flask"></i>
+                        Sample Test Cases
+                    </h4>
+
+                    {% for testcase in test_cases %}
+
+                    <div class="testcase">
+
+                        <strong>Example {{ loop.index }}</strong>
+
+                        <p>Input</p>
+
+                        <pre>{{ testcase.input }}</pre>
+
+                        <p>Expected Output</p>
+
+                        <pre>{{ testcase.expected_output }}</pre>
+
+                        {% if testcase.explanation %}
+
+                        <p>Explanation</p>
+
+                        <p>{{ testcase.explanation }}</p>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% else %}
+
+                    <p>No sample test cases available.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT: CODE EDITOR -->
+
+        <section>
+
+            <div class="workspace-panel">
+
+                <div class="panel-header">
+
+                    <h3>
+                        <i class="fa-solid fa-laptop-code"></i>
+                        Code Editor
+                    </h3>
+
+                    <span style="font-size:12px;color:#16a34a;">
+                        <i class="fa-solid fa-circle"></i>
+                        Ready
+                    </span>
+
+                </div>
+
+
+                <div class="editor-toolbar">
+
+                    <select id="language" name="language">
+
+                        {% for language in languages %}
+
+                        <option value="{{ language.id }}"
+                                {% if language.id|string == selected_language|string %}selected{% endif %}>
+                            {{ language.name }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="button"
+                            class="action-btn reset-btn"
+                            onclick="resetEditor()">
+
+                        <i class="fa-solid fa-rotate-left"></i>
+                        Reset Code
+
+                    </button>
+
+                </div>
+
+
+                <form id="codeForm">
+
+                    <input type="hidden"
+                           name="problem_id"
+                           value="{{ problem.id }}">
+
+                    <input type="hidden"
+                           name="language"
+                           id="formLanguage">
+
+                    <div class="editor-container">
+
+                        <textarea
+                                id="codeEditor"
+                                name="source_code"
+                                spellcheck="false"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                placeholder="Write your code here..."
+                                required>{{ starter_code }}</textarea>
+
+                    </div>
+
+
+                    <div class="editor-actions">
+
+                        <div class="action-group">
+
+                            <button type="button"
+                                    class="action-btn run-btn"
+                                    id="runButton"
+                                    onclick="executeCode('run')">
+
+                                <i class="fa-solid fa-play"></i>
+                                Run Code
+
+                            </button>
+
+                            <button type="button"
+                                    class="action-btn submit-btn"
+                                    id="submitButton"
+                                    onclick="executeCode('submit')">
+
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                Submit Solution
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- OUTPUT -->
+
+            <div class="workspace-panel output-panel">
+
+                <div class="panel-header">
+
+                    <h3>
+                        <i class="fa-solid fa-terminal"></i>
+                        Execution Result
+                    </h3>
+
+                    <span id="resultBadge">
+                        Not Executed
+                    </span>
+
+                </div>
+
+                <div class="output-content">
+
+                    <div id="outputStatus" class="output-status">
+                        Your output will appear here.
+                    </div>
+
+                    <pre id="outputText">Waiting for execution...</pre>
+
+                    <div id="executionInfo"
+                         style="font-size:12px;color:#888;margin-top:10px;">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const editor = document.getElementById("codeEditor");
+    const languageSelect = document.getElementById("language");
+
+    const originalCode = editor.value;
+
+    languageSelect.addEventListener("change", function() {
+
+        document.getElementById("formLanguage").value = this.value;
+
+    });
+
+    document.getElementById("formLanguage").value =
+        languageSelect.value;
+
+
+    function resetEditor() {
+
+        if (confirm("Reset your code to the starter template?")) {
+            editor.value = originalCode;
+        }
+
+    }
+
+
+    async function executeCode(action) {
+
+        const code = editor.value.trim();
+
+        if (!code) {
+            alert("Please write your code first.");
+            return;
+        }
+
+        const runButton = document.getElementById("runButton");
+        const submitButton = document.getElementById("submitButton");
+
+        const output = document.getElementById("outputText");
+        const status = document.getElementById("outputStatus");
+        const badge = document.getElementById("resultBadge");
+        const info = document.getElementById("executionInfo");
+
+        const formData = new FormData();
+
+        formData.append("problem_id",
+            document.querySelector('[name="problem_id"]').value);
+
+        formData.append("language", languageSelect.value);
+
+        formData.append("source_code", code);
+
+        const endpoint = action === "run"
+            ? "{{ url_for('coding.run_code') }}"
+            : "{{ url_for('coding.submit_solution') }}";
+
+        runButton.disabled = true;
+        submitButton.disabled = true;
+
+        output.textContent = "Executing your code...";
+        status.textContent = "Please wait...";
+        badge.textContent = "Running";
+        info.textContent = "";
+
+        try {
+
+            const response = await fetch(endpoint, {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Execution failed.");
+            }
+
+            output.textContent =
+                result.output || result.stdout || result.error || "No output";
+
+            const success =
+                result.status === "Accepted" ||
+                result.status === "Success";
+
+            status.textContent =
+                result.status || "Execution Completed";
+
+            status.className = "output-status " +
+                (success ? "status-success" : "status-error");
+
+            badge.textContent = result.status || "Completed";
+
+            if (result.execution_time) {
+                info.textContent =
+                    "Execution Time: " + result.execution_time;
+            }
+
+            if (result.memory) {
+                info.textContent +=
+                    " | Memory: " + result.memory;
+            }
+
+        } catch (error) {
+
+            status.textContent = "Execution Error";
+
+            status.className = "output-status status-error";
+
+            badge.textContent = "Failed";
+
+            output.textContent = error.message;
+
+        } finally {
+
+            runButton.disabled = false;
+            submitButton.disabled = false;
+
+        }
+
+    }
+
+
+    // Tab key support
+
+    editor.addEventListener("keydown", function(event) {
+
+        if (event.key === "Tab") {
+
+            event.preventDefault();
+
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+
+            this.value =
+                this.value.substring(0,start) +
+                "    " +
+                this.value.substring(end);
+
+            this.selectionStart =
+                this.selectionEnd = start + 4;
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

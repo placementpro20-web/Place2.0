@@ -1,0 +1,697 @@
+{% extends "layout.html" %}
+
+{% block title %}Technical Round | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    .tr-page {
+        max-width: 1250px;
+        margin: 28px auto;
+        padding: 0 20px 45px;
+        color: #172033;
+    }
+
+    .tr-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 35px;
+        border-radius: 24px;
+        color: white;
+        background: linear-gradient(125deg, #111b3c, #3436a8, #7255e8);
+        box-shadow: 0 15px 40px rgba(45, 50, 140, .2);
+    }
+
+    .tr-hero::after {
+        content: "✦";
+        position: absolute;
+        right: 65px;
+        top: -55px;
+        font-size: 210px;
+        opacity: .09;
+    }
+
+    .tr-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 720px;
+    }
+
+    .tr-label {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.15);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .tr-hero h1 {
+        margin: 17px 0 10px;
+        font-size: clamp(27px, 4vw, 39px);
+        font-weight: 850;
+    }
+
+    .tr-hero p {
+        max-width: 650px;
+        color: #e2e5ff;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .tr-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 23px;
+    }
+
+    .tr-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 11px;
+        text-decoration: none;
+        font-weight: 750;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .tr-btn-primary {
+        background: white;
+        color: #3736a8;
+    }
+
+    .tr-btn-outline {
+        color: white;
+        border: 1px solid rgba(255,255,255,.45);
+        background: transparent;
+    }
+
+    .tr-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin: 22px 0 30px;
+    }
+
+    .tr-stat {
+        background: white;
+        border: 1px solid #e8eaf2;
+        border-radius: 17px;
+        padding: 19px;
+        box-shadow: 0 5px 20px rgba(20,30,70,.04);
+    }
+
+    .tr-stat-icon {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #f0efff;
+        color: #6150d8;
+        font-size: 19px;
+    }
+
+    .tr-stat strong {
+        display: block;
+        font-size: 25px;
+        margin-top: 12px;
+        font-weight: 850;
+    }
+
+    .tr-stat span {
+        display: block;
+        color: #788197;
+        font-size: 13px;
+        margin-top: 3px;
+    }
+
+    .tr-section {
+        margin-top: 32px;
+    }
+
+    .tr-section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 17px;
+    }
+
+    .tr-section-head h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 850;
+    }
+
+    .tr-section-head p {
+        color: #7b8499;
+        font-size: 13px;
+        margin: 5px 0 0;
+    }
+
+    .tr-search-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .tr-search {
+        flex: 1;
+        min-width: 220px;
+        position: relative;
+    }
+
+    .tr-search input {
+        width: 100%;
+        padding: 13px 15px 13px 42px;
+        border: 1px solid #e2e5ef;
+        border-radius: 12px;
+        outline: none;
+        background: white;
+    }
+
+    .tr-search span {
+        position: absolute;
+        left: 15px;
+        top: 12px;
+        color: #8790a5;
+    }
+
+    .tr-filter {
+        padding: 12px 15px;
+        border: 1px solid #e2e5ef;
+        background: white;
+        border-radius: 12px;
+        color: #414a60;
+        outline: none;
+    }
+
+    .tr-categories {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 17px;
+    }
+
+    .tr-category {
+        background: white;
+        border: 1px solid #e8eaf2;
+        border-radius: 17px;
+        padding: 21px;
+        transition: .2s ease;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    .tr-category:hover {
+        transform: translateY(-4px);
+        border-color: #b9b1ff;
+        box-shadow: 0 12px 28px rgba(50,45,130,.09);
+    }
+
+    .tr-category-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tr-category-icon {
+        width: 47px;
+        height: 47px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        background: #f0efff;
+    }
+
+    .tr-category-tag {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 6px 9px;
+        border-radius: 20px;
+        background: #eefbf4;
+        color: #16864e;
+    }
+
+    .tr-category h3 {
+        margin: 17px 0 7px;
+        font-size: 17px;
+        font-weight: 850;
+    }
+
+    .tr-category p {
+        margin: 0;
+        color: #7a8499;
+        line-height: 1.6;
+        font-size: 13px;
+        min-height: 42px;
+    }
+
+    .tr-category-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid #f0f1f5;
+        font-size: 12px;
+        color: #737d92;
+    }
+
+    .tr-category-bottom strong {
+        color: #5b4bd6;
+    }
+
+    .tr-progress-box {
+        background: white;
+        border: 1px solid #e8eaf2;
+        border-radius: 18px;
+        padding: 23px;
+    }
+
+    .tr-progress-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+
+    .tr-progress-top strong {
+        font-size: 16px;
+    }
+
+    .tr-progress-top span {
+        color: #6252d8;
+        font-weight: 850;
+    }
+
+    .tr-progress-track {
+        height: 10px;
+        background: #eeeef7;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .tr-progress-fill {
+        height: 100%;
+        width: {{ overall_progress|default(0)|int }}%;
+        background: linear-gradient(90deg, #6252d8, #9875ff);
+        border-radius: 20px;
+    }
+
+    .tr-progress-note {
+        color: #828ba0;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+
+    .tr-question-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .tr-question {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 17px;
+        background: white;
+        border: 1px solid #e8eaf2;
+        border-radius: 15px;
+    }
+
+    .tr-question-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #f1efff;
+        color: #6352d7;
+        font-size: 18px;
+    }
+
+    .tr-question-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .tr-question-info h4 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .tr-question-info p {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: #8790a3;
+    }
+
+    .tr-question-action {
+        text-decoration: none;
+        color: #5d4bd2;
+        font-size: 13px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .tr-empty {
+        display: none;
+        padding: 25px;
+        text-align: center;
+        color: #8991a4;
+        background: white;
+        border: 1px dashed #d9dce8;
+        border-radius: 14px;
+    }
+
+    @media(max-width: 900px) {
+        .tr-categories {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .tr-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 580px) {
+        .tr-page {
+            padding: 0 13px 30px;
+        }
+        .tr-hero {
+            padding: 25px 20px;
+        }
+        .tr-categories {
+            grid-template-columns: 1fr;
+        }
+        .tr-stats {
+            gap: 10px;
+        }
+        .tr-stat {
+            padding: 14px;
+        }
+        .tr-question {
+            align-items: flex-start;
+        }
+        .tr-question-action {
+            font-size: 11px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tr-page">
+
+    <!-- HERO -->
+    <section class="tr-hero">
+        <div class="tr-hero-content">
+            <span class="tr-label">PLACEMENTPRO • DEVELOPER ZONE</span>
+
+            <h1>Technical Interview Preparation</h1>
+
+            <p>
+                Prepare for technical interviews with topic-wise questions,
+                programming concepts, MCQ tests and interview practice.
+                Build confidence before your placement round.
+            </p>
+
+            <div class="tr-hero-actions">
+                <a href="#technical-topics" class="tr-btn tr-btn-primary">
+                    Explore Topics →
+                </a>
+
+                <a href="#practice-questions" class="tr-btn tr-btn-outline">
+                    Practice Questions
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="tr-stats">
+        <div class="tr-stat">
+            <div class="tr-stat-icon">📚</div>
+            <strong>{{ stats.total_questions|default(0) }}</strong>
+            <span>Total Questions</span>
+        </div>
+
+        <div class="tr-stat">
+            <div class="tr-stat-icon">✅</div>
+            <strong>{{ stats.solved_questions|default(0) }}</strong>
+            <span>Questions Practiced</span>
+        </div>
+
+        <div class="tr-stat">
+            <div class="tr-stat-icon">📂</div>
+            <strong>{{ stats.total_topics|default(8) }}</strong>
+            <span>Technical Subjects</span>
+        </div>
+
+        <div class="tr-stat">
+            <div class="tr-stat-icon">🎯</div>
+            <strong>{{ overall_progress|default(0) }}%</strong>
+            <span>Overall Progress</span>
+        </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="tr-section">
+        <div class="tr-section-head">
+            <div>
+                <h2>Your Preparation Progress</h2>
+                <p>Track your technical interview preparation.</p>
+            </div>
+        </div>
+
+        <div class="tr-progress-box">
+            <div class="tr-progress-top">
+                <strong>Technical Round Completion</strong>
+                <span>{{ overall_progress|default(0) }}%</span>
+            </div>
+
+            <div class="tr-progress-track">
+                <div class="tr-progress-fill"></div>
+            </div>
+
+            <div class="tr-progress-note">
+                Keep practicing regularly to improve your preparation.
+            </div>
+        </div>
+    </section>
+
+    <!-- TOPICS -->
+    <section class="tr-section" id="technical-topics">
+        <div class="tr-section-head">
+            <div>
+                <h2>Technical Subjects</h2>
+                <p>Select a subject to explore questions and concepts.</p>
+            </div>
+        </div>
+
+        <div class="tr-search-row">
+            <div class="tr-search">
+                <span>⌕</span>
+                <input
+                        type="text"
+                        id="topicSearch"
+                        placeholder="Search Java, Python, SQL, OOPs..."
+                >
+            </div>
+
+            <select class="tr-filter" id="levelFilter">
+                <option value="all">All Levels</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+            </select>
+        </div>
+
+        <div class="tr-categories" id="topicGrid">
+
+            {% set default_topics = [
+            {'name':'Java Programming','icon':'☕','description':'Core Java, collections, exception handling, multithreading and Java concepts.','level':'beginner','count':0,'slug':'java'},
+            {'name':'Python Programming','icon':'🐍','description':'Python fundamentals, functions, OOP, modules and advanced concepts.','level':'beginner','count':0,'slug':'python'},
+            {'name':'C / C++ Programming','icon':'💻','description':'Pointers, memory management, functions, structures and OOP concepts.','level':'intermediate','count':0,'slug':'cpp'},
+            {'name':'SQL & DBMS','icon':'🗄️','description':'SQL queries, joins, normalization, transactions and database concepts.','level':'beginner','count':0,'slug':'sql'},
+            {'name':'Object Oriented Programming','icon':'🧩','description':'Inheritance, polymorphism, abstraction, encapsulation and interfaces.','level':'intermediate','count':0,'slug':'oops'},
+            {'name':'Data Structures & Algorithms','icon':'🧠','description':'Arrays, strings, linked lists, stacks, queues, trees and algorithms.','level':'intermediate','count':0,'slug':'dsa'},
+            {'name':'Operating Systems','icon':'⚙️','description':'Processes, threads, scheduling, memory management and deadlocks.','level':'advanced','count':0,'slug':'os'},
+            {'name':'Computer Networks','icon':'🌐','description':'OSI model, TCP/IP, HTTP, DNS, protocols and networking concepts.','level':'advanced','count':0,'slug':'network'}
+            ] %}
+
+            {% for topic in topics|default(default_topics) %}
+            <a class="tr-category"
+               href="{{ url_for('coding.technical_topic', topic=topic.slug) }}"
+               data-name="{{ topic.name|lower }}"
+               data-level="{{ topic.level|default('beginner') }}">
+
+                <div class="tr-category-top">
+                    <div class="tr-category-icon">
+                        {{ topic.icon|default('📘') }}
+                    </div>
+
+                    <span class="tr-category-tag">
+                        {{ topic.level|default('beginner')|title }}
+                    </span>
+                </div>
+
+                <h3>{{ topic.name }}</h3>
+                <p>{{ topic.description }}</p>
+
+                <div class="tr-category-bottom">
+                    <span>{{ topic.count|default(0) }} Questions</span>
+                    <strong>Explore →</strong>
+                </div>
+            </a>
+            {% endfor %}
+
+        </div>
+
+        <div class="tr-empty" id="topicEmpty">
+            No matching technical subject found.
+        </div>
+    </section>
+
+    <!-- PRACTICE QUESTIONS -->
+    <section class="tr-section" id="practice-questions">
+        <div class="tr-section-head">
+            <div>
+                <h2>Important Interview Questions</h2>
+                <p>Start practicing commonly asked technical questions.</p>
+            </div>
+        </div>
+
+        <div class="tr-question-list">
+
+            {% for question in important_questions|default([]) %}
+            <div class="tr-question">
+                <div class="tr-question-icon">❓</div>
+
+                <div class="tr-question-info">
+                    <h4>{{ question.question }}</h4>
+                    <p>
+                        {{ question.topic|default('Technical') }}
+                        ·
+                        {{ question.level|default('Beginner') }}
+                    </p>
+                </div>
+
+                <a class="tr-question-action"
+                   href="{{ url_for('coding.technical_question', question_id=question.id) }}">
+                    Practice →
+                </a>
+            </div>
+            {% else %}
+            <div class="tr-question">
+                <div class="tr-question-icon">☕</div>
+                <div class="tr-question-info">
+                    <h4>What is the difference between JDK, JRE and JVM?</h4>
+                    <p>Java · Beginner</p>
+                </div>
+                <span class="tr-question-action">Java Topic →</span>
+            </div>
+
+            <div class="tr-question">
+                <div class="tr-question-icon">🐍</div>
+                <div class="tr-question-info">
+                    <h4>What is the difference between a list and a tuple?</h4>
+                    <p>Python · Beginner</p>
+                </div>
+                <span class="tr-question-action">Python Topic →</span>
+            </div>
+
+            <div class="tr-question">
+                <div class="tr-question-icon">🗄️</div>
+                <div class="tr-question-info">
+                    <h4>What is the difference between DELETE, DROP and TRUNCATE?</h4>
+                    <p>SQL & DBMS · Beginner</p>
+                </div>
+                <span class="tr-question-action">SQL Topic →</span>
+            </div>
+
+            <div class="tr-question">
+                <div class="tr-question-icon">🧩</div>
+                <div class="tr-question-info">
+                    <h4>Explain the four pillars of OOP.</h4>
+                    <p>OOP · Beginner</p>
+                </div>
+                <span class="tr-question-action">OOP Topic →</span>
+            </div>
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <!-- MOCK TEST -->
+    <section class="tr-section">
+        <div class="tr-hero" style="padding:25px 28px;">
+            <div class="tr-hero-content">
+                <span class="tr-label">TEST YOUR KNOWLEDGE</span>
+
+                <h2 style="margin:14px 0 8px;font-size:25px;">
+                    Technical MCQ Practice Test
+                </h2>
+
+                <p>
+                    Attempt technical MCQs, check your score and identify
+                    topics that need more practice.
+                </p>
+
+                <div class="tr-hero-actions">
+                    <a href="{{ url_for('coding.technical_tests') }}"
+                       class="tr-btn tr-btn-primary">
+                        Start Technical Test →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const search = document.getElementById("topicSearch");
+        const level = document.getElementById("levelFilter");
+        const cards = document.querySelectorAll(".tr-category");
+        const empty = document.getElementById("topicEmpty");
+
+        function filterTopics() {
+            const searchValue = search.value.toLowerCase().trim();
+            const levelValue = level.value;
+            let visible = 0;
+
+            cards.forEach(card => {
+                const name = card.dataset.name || "";
+                const cardLevel = card.dataset.level || "";
+
+                const matchesSearch = name.includes(searchValue);
+                const matchesLevel =
+                    levelValue === "all" || cardLevel === levelValue;
+
+                const show = matchesSearch && matchesLevel;
+
+                card.style.display = show ? "block" : "none";
+
+                if (show) visible++;
+            });
+
+            empty.style.display = visible === 0 ? "block" : "none";
+        }
+
+        search.addEventListener("input", filterTopics);
+        level.addEventListener("change", filterTopics);
+    });
+</script>
+{% endblock %}

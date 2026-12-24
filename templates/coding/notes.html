@@ -1,0 +1,525 @@
+{% extends "layout.html" %}
+
+{% block title %}Programming Notes | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+.notes-page {
+    max-width: 1250px;
+    margin: 28px auto;
+    padding: 0 20px 45px;
+    color: #172033;
+}
+
+.notes-hero {
+    padding: 34px;
+    border-radius: 23px;
+    color: #fff;
+    background: linear-gradient(125deg, #101a35, #303c9e, #7555e8);
+    position: relative;
+    overflow: hidden;
+}
+
+.notes-hero:after {
+    content: "📚";
+    position: absolute;
+    right: 55px;
+    top: 10px;
+    font-size: 125px;
+    opacity: .12;
+}
+
+.notes-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+}
+
+.notes-badge {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.notes-hero h1 {
+    font-size: clamp(27px, 4vw, 38px);
+    font-weight: 850;
+    margin: 17px 0 10px;
+}
+
+.notes-hero p {
+    color: #e2e5ff;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.notes-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 22px 0 30px;
+}
+
+.notes-stat {
+    background: #fff;
+    border: 1px solid #e8eaf2;
+    border-radius: 16px;
+    padding: 19px;
+}
+
+.notes-stat-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: #f0efff;
+    border-radius: 12px;
+    font-size: 19px;
+}
+
+.notes-stat strong {
+    display: block;
+    font-size: 25px;
+    font-weight: 850;
+    margin-top: 12px;
+}
+
+.notes-stat span {
+    font-size: 12px;
+    color: #7d879b;
+}
+
+.notes-section {
+    margin-top: 32px;
+}
+
+.notes-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.notes-section-head h2 {
+    font-size: 22px;
+    font-weight: 850;
+    margin: 0;
+}
+
+.notes-section-head p {
+    color: #818ba0;
+    font-size: 13px;
+    margin: 5px 0 0;
+}
+
+.notes-toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.notes-search {
+    flex: 1;
+    min-width: 220px;
+}
+
+.notes-search input,
+.notes-toolbar select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #e2e5ef;
+    border-radius: 12px;
+    background: #fff;
+    outline: none;
+}
+
+.notes-search input:focus,
+.notes-toolbar select:focus {
+    border-color: #7563e6;
+}
+
+.notes-toolbar select {
+    width: auto;
+    min-width: 170px;
+}
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+}
+
+.notes-card {
+    background: white;
+    border: 1px solid #e7eaf2;
+    border-radius: 17px;
+    padding: 20px;
+    transition: .2s ease;
+}
+
+.notes-card:hover {
+    transform: translateY(-4px);
+    border-color: #bdb4ff;
+    box-shadow: 0 12px 25px rgba(40,40,100,.08);
+}
+
+.notes-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.notes-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #f0efff;
+    font-size: 21px;
+}
+
+.notes-type {
+    background: #eefbf4;
+    color: #16864e;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.notes-card h3 {
+    font-size: 17px;
+    font-weight: 850;
+    margin: 16px 0 7px;
+}
+
+.notes-card p {
+    color: #7c869a;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 42px;
+    margin: 0;
+}
+
+.notes-meta {
+    display: flex;
+    gap: 13px;
+    color: #8992a5;
+    font-size: 11px;
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid #f0f1f5;
+}
+
+.notes-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.notes-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    text-decoration: none;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid #e7e5fa;
+    color: #5d4bd2;
+    background: #f7f6ff;
+}
+
+.notes-btn:hover {
+    background: #eceaff;
+}
+
+.notes-empty {
+    display: none;
+    text-align: center;
+    padding: 28px;
+    color: #858da0;
+    border: 1px dashed #d9dce8;
+    border-radius: 14px;
+    background: white;
+}
+
+.notes-tip {
+    background: #f4f3ff;
+    border: 1px solid #e4e0ff;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.notes-tip-icon {
+    font-size: 24px;
+}
+
+.notes-tip h3 {
+    font-size: 15px;
+    margin: 0 0 6px;
+    font-weight: 850;
+}
+
+.notes-tip p {
+    margin: 0;
+    color: #737d94;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media(max-width: 900px) {
+    .notes-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .notes-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 580px) {
+    .notes-page {
+        padding: 0 13px 30px;
+    }
+    .notes-hero {
+        padding: 25px 20px;
+    }
+    .notes-grid {
+        grid-template-columns: 1fr;
+    }
+    .notes-toolbar select {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="notes-page">
+
+    <!-- HERO -->
+    <section class="notes-hero">
+        <div class="notes-hero-content">
+            <span class="notes-badge">PLACEMENTPRO • STUDY MATERIAL</span>
+
+            <h1>Programming Notes & Study Material</h1>
+
+            <p>
+                Learn programming concepts with organized notes, important
+                topics, interview preparation material and revision resources.
+                Study smarter for your technical interviews.
+            </p>
+        </div>
+    </section>
+
+
+    <!-- STATS -->
+    <section class="notes-stats">
+        <div class="notes-stat">
+            <div class="notes-stat-icon">📚</div>
+            <strong>{{ stats.total_notes|default(0) }}</strong>
+            <span>Available Notes</span>
+        </div>
+
+        <div class="notes-stat">
+            <div class="notes-stat-icon">📂</div>
+            <strong>{{ stats.total_subjects|default(8) }}</strong>
+            <span>Subjects</span>
+        </div>
+
+        <div class="notes-stat">
+            <div class="notes-stat-icon">⬇️</div>
+            <strong>{{ stats.total_downloads|default(0) }}</strong>
+            <span>Total Downloads</span>
+        </div>
+
+        <div class="notes-stat">
+            <div class="notes-stat-icon">⭐</div>
+            <strong>{{ stats.saved_notes|default(0) }}</strong>
+            <span>Saved Notes</span>
+        </div>
+    </section>
+
+
+    <!-- SEARCH AND FILTER -->
+    <section class="notes-section">
+        <div class="notes-section-head">
+            <div>
+                <h2>Explore Study Material</h2>
+                <p>Find notes according to your programming subject.</p>
+            </div>
+        </div>
+
+        <div class="notes-toolbar">
+            <div class="notes-search">
+                <input
+                    type="text"
+                    id="notesSearch"
+                    placeholder="Search notes, topics or keywords..."
+                >
+            </div>
+
+            <select id="subjectFilter">
+                <option value="all">All Subjects</option>
+                <option value="java">Java</option>
+                <option value="python">Python</option>
+                <option value="c">C Programming</option>
+                <option value="cpp">C++</option>
+                <option value="sql">SQL & DBMS</option>
+                <option value="dsa">DSA</option>
+                <option value="web">Web Development</option>
+                <option value="other">Other</option>
+            </select>
+
+            <select id="typeFilter">
+                <option value="all">All Types</option>
+                <option value="pdf">PDF</option>
+                <option value="article">Article</option>
+                <option value="cheatsheet">Cheat Sheet</option>
+            </select>
+        </div>
+
+
+        <!-- NOTES GRID -->
+        <div class="notes-grid" id="notesGrid">
+
+            {% set default_notes = [
+                {'id':1,'title':'Core Java Complete Notes','subject':'java','description':'Java fundamentals, data types, operators, loops, arrays and methods.','type':'pdf','icon':'☕','pages':45},
+                {'id':2,'title':'Java OOP Concepts','subject':'java','description':'Classes, objects, inheritance, polymorphism, abstraction and encapsulation.','type':'pdf','icon':'🧩','pages':28},
+                {'id':3,'title':'Python Programming Notes','subject':'python','description':'Python syntax, variables, functions, collections and exception handling.','type':'pdf','icon':'🐍','pages':38},
+                {'id':4,'title':'C Programming Fundamentals','subject':'c','description':'Pointers, arrays, strings, structures, functions and memory concepts.','type':'pdf','icon':'💻','pages':32},
+                {'id':5,'title':'C++ OOP Notes','subject':'cpp','description':'Classes, constructors, inheritance, polymorphism and STL basics.','type':'pdf','icon':'⚙️','pages':35},
+                {'id':6,'title':'SQL & DBMS Complete Notes','subject':'sql','description':'SQL commands, joins, keys, normalization and transactions.','type':'pdf','icon':'🗄️','pages':42},
+                {'id':7,'title':'Data Structures & Algorithms','subject':'dsa','description':'Arrays, linked lists, stacks, queues, trees and sorting algorithms.','type':'pdf','icon':'🧠','pages':50},
+                {'id':8,'title':'HTML CSS JavaScript Notes','subject':'web','description':'Frontend development fundamentals and important interview concepts.','type':'article','icon':'🌐','pages':20},
+                {'id':9,'title':'SQL Quick Revision Cheat Sheet','subject':'sql','description':'Important SQL syntax and commonly used queries for quick revision.','type':'cheatsheet','icon':'📋','pages':5}
+            ] %}
+
+            {% for note in notes|default(default_notes) %}
+            <article class="notes-card"
+                     data-subject="{{ note.subject|lower }}"
+                     data-type="{{ note.type|lower }}"
+                     data-search="{{ (note.title ~ ' ' ~ note.description ~ ' ' ~ note.subject)|lower }}">
+
+                <div class="notes-card-top">
+                    <div class="notes-icon">
+                        {{ note.icon|default('📘') }}
+                    </div>
+
+                    <span class="notes-type">
+                        {{ note.type|default('PDF')|upper }}
+                    </span>
+                </div>
+
+                <h3>{{ note.title }}</h3>
+
+                <p>{{ note.description }}</p>
+
+                <div class="notes-meta">
+                    <span>{{ note.subject|upper }}</span>
+                    <span>📄 {{ note.pages|default(0) }} Pages</span>
+                </div>
+
+                <div class="notes-actions">
+                    <a href="{{ url_for('coding.note_detail', note_id=note.id) }}"
+                       class="notes-btn">
+                        Read Notes →
+                    </a>
+
+                    {% if note.file_url %}
+                    <a href="{{ note.file_url }}"
+                       class="notes-btn"
+                       target="_blank"
+                       rel="noopener">
+                        Download ↓
+                    </a>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+
+        <div class="notes-empty" id="notesEmpty">
+            No notes found. Try another search or subject.
+        </div>
+    </section>
+
+
+    <!-- STUDY TIP -->
+    <section class="notes-section">
+        <div class="notes-tip">
+            <div class="notes-tip-icon">💡</div>
+            <div>
+                <h3>Preparation Tip</h3>
+                <p>
+                    First understand the concept, then write small programs
+                    based on it. Revise important interview questions after
+                    completing each topic.
+                </p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("notesSearch");
+    const subjectFilter = document.getElementById("subjectFilter");
+    const typeFilter = document.getElementById("typeFilter");
+    const cards = document.querySelectorAll(".notes-card");
+    const empty = document.getElementById("notesEmpty");
+
+    function filterNotes() {
+
+        const search = searchInput.value.toLowerCase().trim();
+        const subject = subjectFilter.value;
+        const type = typeFilter.value;
+
+        let visible = 0;
+
+        cards.forEach(card => {
+
+            const cardSearch = card.dataset.search || "";
+            const cardSubject = card.dataset.subject || "";
+            const cardType = card.dataset.type || "";
+
+            const matchSearch = cardSearch.includes(search);
+            const matchSubject =
+                subject === "all" || cardSubject === subject;
+            const matchType =
+                type === "all" || cardType === type;
+
+            const show = matchSearch && matchSubject && matchType;
+
+            card.style.display = show ? "block" : "none";
+
+            if (show) visible++;
+        });
+
+        empty.style.display = visible === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterNotes);
+    subjectFilter.addEventListener("change", filterNotes);
+    typeFilter.addEventListener("change", filterNotes);
+
+});
+</script>
+{% endblock %}

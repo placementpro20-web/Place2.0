@@ -1,0 +1,566 @@
+{% extends "layout.html" %}
+
+{% block title %}DSA Roadmap | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    .roadmap-page {
+        max-width: 1400px;
+        margin: auto;
+        padding: 25px 18px;
+        color: var(--text-color,#1e293b);
+    }
+
+    .roadmap-hero {
+        background: linear-gradient(120deg,#111827,#312e81,#6d28d9);
+        padding: 35px;
+        border-radius: 20px;
+        color: white;
+        margin-bottom: 25px;
+    }
+
+    .roadmap-hero h1 {
+        font-size: 30px;
+        font-weight: 850;
+    }
+
+    .roadmap-hero p {
+        color: #ddd6fe;
+        max-width: 700px;
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-top: 12px;
+        background: white;
+        color: #4338ca;
+        padding: 10px 17px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .roadmap-overview {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 25px;
+    }
+
+    .overview-card {
+        background: var(--card-bg,#fff);
+        border: 1px solid var(--border-color,#eee);
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .overview-card h2 {
+        font-size: 26px;
+        font-weight: 850;
+        margin: 8px 0;
+    }
+
+    .overview-card p {
+        font-size: 13px;
+        color: #888;
+        margin: 0;
+    }
+
+    .overview-card i {
+        color: #6366f1;
+        font-size: 21px;
+    }
+
+    .overall-progress {
+        width: 100%;
+        height: 9px;
+        background: #e5e7eb;
+        border-radius: 20px;
+        margin-top: 13px;
+        overflow: hidden;
+    }
+
+    .overall-progress div {
+        height: 100%;
+        background: #6366f1;
+        border-radius: 20px;
+    }
+
+    .roadmap-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .roadmap-tab {
+        border: 1px solid var(--border-color,#ddd);
+        background: var(--card-bg,#fff);
+        color: var(--text-color,#333);
+        padding: 10px 17px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .roadmap-tab.active,
+    .roadmap-tab:hover {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .level-section {
+        margin-bottom: 35px;
+    }
+
+    .level-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .level-header h2 {
+        font-size: 21px;
+        font-weight: 850;
+        margin: 0;
+    }
+
+    .level-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .beginner {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .intermediate {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .advanced {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .topic-grid {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 16px;
+    }
+
+    .topic-card {
+        background: var(--card-bg,#fff);
+        border: 1px solid var(--border-color,#e5e7eb);
+        padding: 20px;
+        border-radius: 14px;
+        transition: .2s;
+    }
+
+    .topic-card:hover {
+        transform: translateY(-3px);
+        border-color: #818cf8;
+        box-shadow: 0 8px 20px rgba(0,0,0,.05);
+    }
+
+    .topic-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .topic-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 11px;
+        background: #ede9fe;
+        color: #6d28d9;
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+    }
+
+    .topic-status {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 5px 9px;
+        border-radius: 20px;
+    }
+
+    .status-completed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-progress {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-locked {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .topic-card h3 {
+        font-size: 17px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .topic-card p {
+        font-size: 13px;
+        color: #888;
+        line-height: 1.6;
+        min-height: 42px;
+    }
+
+    .topic-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #888;
+        margin: 15px 0 8px;
+    }
+
+    .topic-progress {
+        height: 7px;
+        background: #e5e7eb;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .topic-progress div {
+        height: 100%;
+        background: #6366f1;
+    }
+
+    .topic-action {
+        display: block;
+        margin-top: 17px;
+        text-align: center;
+        padding: 10px;
+        background: #4f46e5;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .topic-action:hover {
+        background: #3730a3;
+        color: white;
+    }
+
+    .topic-action.disabled {
+        background: #e5e7eb;
+        color: #64748b;
+        pointer-events: none;
+    }
+
+    .roadmap-tip {
+        background: rgba(99,102,241,.09);
+        border: 1px solid rgba(99,102,241,.2);
+        border-radius: 14px;
+        padding: 22px;
+        margin-top: 25px;
+    }
+
+    .roadmap-tip h3 {
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .roadmap-tip p {
+        font-size: 13px;
+        color: #888;
+        margin: 0;
+    }
+
+    @media(max-width:1000px) {
+        .roadmap-overview {
+            grid-template-columns: repeat(2,1fr);
+        }
+
+        .topic-grid {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+
+    @media(max-width:600px) {
+        .roadmap-hero {
+            padding: 25px 18px;
+        }
+
+        .roadmap-hero h1 {
+            font-size: 24px;
+        }
+
+        .roadmap-overview {
+            gap: 10px;
+        }
+
+        .overview-card {
+            padding: 14px;
+        }
+
+        .topic-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .level-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="roadmap-page">
+
+    <!-- HERO -->
+
+    <section class="roadmap-hero">
+
+        <h1>
+            <i class="fa-solid fa-route"></i>
+            Complete DSA Roadmap
+        </h1>
+
+        <p>
+            Follow a structured programming roadmap from fundamentals
+            to advanced data structures and algorithms.
+            Track your learning progress and prepare for technical interviews.
+        </p>
+
+        <a href="{{ url_for('coding.dashboard') }}" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Coding Dashboard
+        </a>
+
+    </section>
+
+
+    <!-- OVERVIEW -->
+
+    <div class="roadmap-overview">
+
+        <div class="overview-card">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            <h2>{{ stats.progress|default(0) }}%</h2>
+
+            <p>Overall Roadmap Progress</p>
+
+            <div class="overall-progress">
+                <div style="width:{{ stats.progress|default(0) }}%"></div>
+            </div>
+
+        </div>
+
+
+        <div class="overview-card">
+
+            <i class="fa-solid fa-book-open"></i>
+
+            <h2>{{ stats.total_topics|default(0) }}</h2>
+
+            <p>Total Topics</p>
+
+        </div>
+
+
+        <div class="overview-card">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <h2>{{ stats.completed|default(0) }}</h2>
+
+            <p>Completed Topics</p>
+
+        </div>
+
+
+        <div class="overview-card">
+
+            <i class="fa-solid fa-fire"></i>
+
+            <h2>{{ stats.in_progress|default(0) }}</h2>
+
+            <p>Topics In Progress</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="roadmap-tabs">
+
+        <a href="{{ url_for('coding.roadmap', level='all') }}"
+           class="roadmap-tab {% if selected_level == 'all' %}active{% endif %}">
+            All Levels
+        </a>
+
+        <a href="{{ url_for('coding.roadmap', level='beginner') }}"
+           class="roadmap-tab {% if selected_level == 'beginner' %}active{% endif %}">
+            Beginner
+        </a>
+
+        <a href="{{ url_for('coding.roadmap', level='intermediate') }}"
+           class="roadmap-tab {% if selected_level == 'intermediate' %}active{% endif %}">
+            Intermediate
+        </a>
+
+        <a href="{{ url_for('coding.roadmap', level='advanced') }}"
+           class="roadmap-tab {% if selected_level == 'advanced' %}active{% endif %}">
+            Advanced
+        </a>
+
+    </div>
+
+
+    <!-- ROADMAP LEVELS -->
+
+    {% for level in roadmap_levels %}
+
+    <section class="level-section">
+
+        <div class="level-header">
+
+            <h2>{{ level.name }}</h2>
+
+            <span class="level-badge
+                {% if level.slug == 'beginner' %}beginner
+                {% elif level.slug == 'intermediate' %}intermediate
+                {% else %}advanced{% endif %}">
+
+                {{ level.slug|upper }}
+
+            </span>
+
+        </div>
+
+
+        <div class="topic-grid">
+
+            {% for topic in level.topics %}
+
+            <article class="topic-card">
+
+                <div class="topic-top">
+
+                    <div class="topic-icon">
+                        <i class="{{ topic.icon|default('fa-solid fa-code') }}"></i>
+                    </div>
+
+                    <span class="topic-status
+                        {% if topic.status == 'completed' %}status-completed
+                        {% elif topic.status == 'in_progress' %}status-progress
+                        {% else %}status-locked{% endif %}">
+
+                        {{ topic.status|replace('_',' ')|upper }}
+
+                    </span>
+
+                </div>
+
+
+                <h3>{{ topic.title }}</h3>
+
+                <p>{{ topic.description }}</p>
+
+
+                <div class="topic-meta">
+
+                    <span>
+                        <i class="fa-solid fa-list"></i>
+                        {{ topic.questions|default(0) }} Questions
+                    </span>
+
+                    <span>
+                        {{ topic.progress|default(0) }}% Complete
+                    </span>
+
+                </div>
+
+
+                <div class="topic-progress">
+
+                    <div style="width:{{ topic.progress|default(0) }}%"></div>
+
+                </div>
+
+
+                {% if topic.status != 'locked' %}
+
+                <a href="{{ url_for('coding.topic_detail', topic_id=topic.id) }}"
+                   class="topic-action">
+
+                    {% if topic.status == 'completed' %}
+                    Revise Topic
+                    {% elif topic.status == 'in_progress' %}
+                    Continue Learning
+                    {% else %}
+                    Start Learning
+                    {% endif %}
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+                {% else %}
+
+                <a class="topic-action disabled">
+                    <i class="fa-solid fa-lock"></i>
+                    Complete Previous Topics
+                </a>
+
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endfor %}
+
+
+    <!-- LEARNING TIP -->
+
+    <section class="roadmap-tip">
+
+        <h3>
+            <i class="fa-solid fa-lightbulb"></i>
+            Learning Strategy
+        </h3>
+
+        <p>
+            Practice every topic consistently. First understand the concept,
+            then solve basic problems, followed by medium and advanced
+            challenges. Revise previously completed topics regularly.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}

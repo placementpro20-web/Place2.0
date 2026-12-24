@@ -1,0 +1,1167 @@
+{% extends "layout.html" %}
+
+{% block title %}Coding Discussions | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    :root {
+        --dis-primary: #4361ee;
+        --dis-purple: #7958ef;
+        --dis-dark: #172033;
+        --dis-muted: #758198;
+        --dis-border: #e8ecf4;
+        --dis-bg: #f7f8fc;
+    }
+
+    .discuss-page {
+        max-width: 1250px;
+        margin: 28px auto;
+        padding: 0 20px 50px;
+        color: var(--dis-dark);
+    }
+
+    /* HEADER */
+
+    .discuss-hero {
+        background: linear-gradient(120deg, #172554, #4338ca, #7958ef);
+        border-radius: 22px;
+        padding: 34px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 25px;
+    }
+
+    .discuss-hero::after {
+        content: "</>";
+        position: absolute;
+        right: 45px;
+        top: 5px;
+        font-size: 130px;
+        font-weight: 900;
+        opacity: .09;
+    }
+
+    .discuss-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 650px;
+    }
+
+    .discuss-hero h1 {
+        font-size: 30px;
+        font-weight: 850;
+        margin: 0 0 12px;
+    }
+
+    .discuss-hero p {
+        color: #e0e7ff;
+        margin: 0 0 22px;
+        line-height: 1.7;
+    }
+
+    .discuss-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 12px 19px;
+        font-weight: 750;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .discuss-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .discuss-btn-light {
+        background: white;
+        color: #3730a3;
+    }
+
+    .discuss-btn-primary {
+        background: var(--dis-primary);
+        color: white;
+    }
+
+    .discuss-btn-primary:hover {
+        background: #304bd0;
+        color: white;
+    }
+
+    /* STATS */
+
+    .discuss-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .discuss-stat {
+        background: white;
+        border: 1px solid var(--dis-border);
+        border-radius: 15px;
+        padding: 19px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .discuss-stat-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+        background: #eef2ff;
+        color: #4361ee;
+    }
+
+    .discuss-stat strong {
+        display: block;
+        font-size: 23px;
+        font-weight: 850;
+    }
+
+    .discuss-stat span {
+        color: var(--dis-muted);
+        font-size: 12px;
+    }
+
+    /* MAIN LAYOUT */
+
+    .discuss-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 22px;
+    }
+
+    .discuss-main,
+    .discuss-sidebar {
+        min-width: 0;
+    }
+
+    /* SEARCH */
+
+    .discuss-search-box {
+        background: white;
+        border: 1px solid var(--dis-border);
+        padding: 16px;
+        border-radius: 15px;
+        margin-bottom: 16px;
+    }
+
+    .discuss-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--dis-border);
+        border-radius: 10px;
+        padding: 0 14px;
+        background: #fafbff;
+    }
+
+    .discuss-search input {
+        width: 100%;
+        border: none;
+        outline: none;
+        padding: 13px 0;
+        background: transparent;
+        font-size: 14px;
+        color: var(--dis-dark);
+    }
+
+    .discuss-filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 13px;
+    }
+
+    .discuss-filters select {
+        border: 1px solid var(--dis-border);
+        border-radius: 9px;
+        padding: 10px 12px;
+        background: white;
+        color: #475569;
+        outline: none;
+        font-size: 13px;
+    }
+
+    /* TABS */
+
+    .discuss-tabs {
+        display: flex;
+        gap: 20px;
+        border-bottom: 1px solid var(--dis-border);
+        margin-bottom: 15px;
+        overflow-x: auto;
+    }
+
+    .discuss-tabs a {
+        color: var(--dis-muted);
+        padding: 12px 3px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        border-bottom: 3px solid transparent;
+    }
+
+    .discuss-tabs a.active,
+    .discuss-tabs a:hover {
+        color: var(--dis-primary);
+        border-color: var(--dis-primary);
+    }
+
+    /* QUESTION CARD */
+
+    .discussion-card {
+        background: white;
+        border: 1px solid var(--dis-border);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 13px;
+        transition: .2s;
+    }
+
+    .discussion-card:hover {
+        border-color: #c7d2fe;
+        box-shadow: 0 8px 25px rgba(30, 41, 59, .05);
+    }
+
+    .discussion-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .discussion-title {
+        color: #172554;
+        text-decoration: none;
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.5;
+    }
+
+    .discussion-title:hover {
+        color: var(--dis-primary);
+    }
+
+    .discussion-description {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 10px 0 14px;
+    }
+
+    .discussion-status {
+        border-radius: 30px;
+        padding: 5px 10px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .status-solved {
+        color: #15803d;
+        background: #dcfce7;
+    }
+
+    .status-open {
+        color: #b45309;
+        background: #fef3c7;
+    }
+
+    .discussion-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 15px;
+    }
+
+    .discussion-tag {
+        background: #eef2ff;
+        color: #4f46e5;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .discussion-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-top: 1px solid #f0f2f7;
+        padding-top: 13px;
+    }
+
+    .discussion-author {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        color: var(--dis-muted);
+    }
+
+    .discussion-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #e0e7ff;
+        color: #3730a3;
+        font-weight: 800;
+        font-size: 12px;
+    }
+
+    .discussion-meta {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        color: #7b879b;
+        font-size: 12px;
+    }
+
+    .discussion-meta span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* SIDEBAR */
+
+    .discuss-side-card {
+        background: white;
+        border: 1px solid var(--dis-border);
+        border-radius: 15px;
+        padding: 19px;
+        margin-bottom: 17px;
+    }
+
+    .discuss-side-card h3 {
+        font-size: 15px;
+        font-weight: 850;
+        margin: 0 0 16px;
+    }
+
+    .popular-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .popular-tags a {
+        text-decoration: none;
+        background: #f1f5f9;
+        color: #475569;
+        padding: 7px 10px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .popular-tags a:hover {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 10px;
+        padding: 11px 0;
+        border-bottom: 1px solid #f1f3f7;
+    }
+
+    .activity-item:last-child {
+        border: none;
+        padding-bottom: 0;
+    }
+
+    .activity-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #6366f1;
+        margin-top: 5px;
+        flex-shrink: 0;
+    }
+
+    .activity-item p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .activity-item strong {
+        color: #334155;
+    }
+
+    .discuss-guideline {
+        background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+        border: 1px solid #e0e7ff;
+    }
+
+    .discuss-guideline p {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    /* EMPTY STATE */
+
+    .discuss-empty {
+        background: white;
+        border: 1px dashed #cbd5e1;
+        border-radius: 15px;
+        padding: 45px 20px;
+        text-align: center;
+        color: var(--dis-muted);
+    }
+
+    .discuss-empty i {
+        font-size: 35px;
+        color: #94a3b8;
+        margin-bottom: 12px;
+    }
+
+    /* MODAL */
+
+    .discuss-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, .65);
+        z-index: 9999;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .discuss-modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .discuss-modal-content {
+        width: 100%;
+        max-width: 620px;
+        background: white;
+        border-radius: 18px;
+        padding: 25px;
+        box-shadow: 0 20px 70px rgba(0,0,0,.2);
+    }
+
+    .discuss-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .discuss-modal-header h2 {
+        font-size: 21px;
+        font-weight: 850;
+        margin: 0;
+    }
+
+    .discuss-close {
+        border: none;
+        background: #f1f5f9;
+        width: 35px;
+        height: 35px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+    .discuss-form-group {
+        margin-bottom: 16px;
+    }
+
+    .discuss-form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+
+    .discuss-form-group input,
+    .discuss-form-group select,
+    .discuss-form-group textarea {
+        width: 100%;
+        border: 1px solid #dce2ed;
+        border-radius: 9px;
+        padding: 12px;
+        font-size: 13px;
+        outline: none;
+        font-family: inherit;
+    }
+
+    .discuss-form-group textarea {
+        min-height: 140px;
+        resize: vertical;
+    }
+
+    .discuss-form-group input:focus,
+    .discuss-form-group select:focus,
+    .discuss-form-group textarea:focus {
+        border-color: var(--dis-primary);
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, .1);
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 900px) {
+        .discuss-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .discuss-sidebar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .discuss-side-card {
+            margin-bottom: 0;
+        }
+    }
+
+    @media(max-width: 650px) {
+        .discuss-page {
+            padding: 0 12px 35px;
+        }
+
+        .discuss-hero {
+            padding: 25px 20px;
+        }
+
+        .discuss-hero h1 {
+            font-size: 24px;
+        }
+
+        .discuss-hero::after {
+            right: 10px;
+            font-size: 90px;
+        }
+
+        .discuss-stats {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+        }
+
+        .discuss-stat {
+            padding: 13px;
+            gap: 9px;
+        }
+
+        .discuss-stat-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 15px;
+        }
+
+        .discuss-stat strong {
+            font-size: 18px;
+        }
+
+        .discussion-card {
+            padding: 15px;
+        }
+
+        .discussion-top {
+            flex-direction: column;
+        }
+
+        .discuss-sidebar {
+            grid-template-columns: 1fr;
+        }
+
+        .discuss-filters select {
+            flex: 1;
+            min-width: 130px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="discuss-page">
+
+    <!-- HERO -->
+
+    <section class="discuss-hero">
+        <div class="discuss-hero-content">
+
+            <h1>
+                <i class="fas fa-comments"></i>
+                Coding Community
+            </h1>
+
+            <p>
+                Ask programming questions, share your knowledge,
+                solve coding problems and learn together with
+                the PlacementPro developer community.
+            </p>
+
+            <button class="discuss-btn discuss-btn-light"
+                    onclick="openDiscussionModal()">
+                <i class="fas fa-plus"></i>
+                Ask a Question
+            </button>
+
+        </div>
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="discuss-stats">
+
+        <div class="discuss-stat">
+            <div class="discuss-stat-icon">
+                <i class="fas fa-comments"></i>
+            </div>
+            <div>
+                <strong>{{ stats.total_discussions|default(0) }}</strong>
+                <span>Total Discussions</span>
+            </div>
+        </div>
+
+        <div class="discuss-stat">
+            <div class="discuss-stat-icon"
+                 style="background:#dcfce7;color:#15803d">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <strong>{{ stats.solved_discussions|default(0) }}</strong>
+                <span>Solved Questions</span>
+            </div>
+        </div>
+
+        <div class="discuss-stat">
+            <div class="discuss-stat-icon"
+                 style="background:#fef3c7;color:#b45309">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div>
+                <strong>{{ stats.open_discussions|default(0) }}</strong>
+                <span>Open Questions</span>
+            </div>
+        </div>
+
+        <div class="discuss-stat">
+            <div class="discuss-stat-icon"
+                 style="background:#f3e8ff;color:#9333ea">
+                <i class="fas fa-users"></i>
+            </div>
+            <div>
+                <strong>{{ stats.total_answers|default(0) }}</strong>
+                <span>Community Answers</span>
+            </div>
+        </div>
+
+    </section>
+
+
+    <div class="discuss-layout">
+
+        <!-- MAIN CONTENT -->
+
+        <main class="discuss-main">
+
+            <!-- SEARCH -->
+
+            <form method="GET"
+                  action="{{ url_for('coding.discuss') }}"
+                  class="discuss-search-box">
+
+                <div class="discuss-search">
+                    <i class="fas fa-search"
+                       style="color:#94a3b8"></i>
+
+                    <input type="text"
+                           name="search"
+                           placeholder="Search questions, topics, programming languages..."
+                           value="{{ request.args.get('search', '') }}">
+                </div>
+
+                <div class="discuss-filters">
+
+                    <select name="category">
+                        <option value="">All Categories</option>
+
+                        {% for category in categories|default([]) %}
+                        <option value="{{ category }}"
+                                {% if request.args.get('category') == category %}selected{% endif %}>
+                        {{ category }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="status">
+                        <option value="">All Status</option>
+                        <option value="open"
+                                {% if request.args.get('status') == 'open' %}selected{% endif %}>
+                        Unsolved
+                        </option>
+                        <option value="solved"
+                                {% if request.args.get('status') == 'solved' %}selected{% endif %}>
+                        Solved
+                        </option>
+                    </select>
+
+                    <select name="sort">
+                        <option value="recent">Most Recent</option>
+                        <option value="popular"
+                                {% if request.args.get('sort') == 'popular' %}selected{% endif %}>
+                        Most Popular
+                        </option>
+                        <option value="unanswered"
+                                {% if request.args.get('sort') == 'unanswered' %}selected{% endif %}>
+                        Unanswered
+                        </option>
+                    </select>
+
+                    <button type="submit"
+                            class="discuss-btn discuss-btn-primary">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+
+                </div>
+            </form>
+
+
+            <!-- DISCUSSION TABS -->
+
+            <div class="discuss-tabs">
+                <a href="{{ url_for('coding.discuss') }}"
+                   class="{% if not request.args.get('status') %}active{% endif %}">
+                    All Discussions
+                </a>
+
+                <a href="{{ url_for('coding.discuss', status='open') }}"
+                   class="{% if request.args.get('status') == 'open' %}active{% endif %}">
+                    Unsolved
+                </a>
+
+                <a href="{{ url_for('coding.discuss', status='solved') }}"
+                   class="{% if request.args.get('status') == 'solved' %}active{% endif %}">
+                    Solved
+                </a>
+            </div>
+
+
+            <!-- DISCUSSION LIST -->
+
+            {% if discussions %}
+
+            {% for discussion in discussions %}
+
+            <article class="discussion-card">
+
+                <div class="discussion-top">
+
+                    <div>
+                        <a class="discussion-title"
+                           href="{{ url_for('coding.discussion_detail', discussion_id=discussion.id) }}">
+
+                            {{ discussion.title }}
+
+                        </a>
+                    </div>
+
+                    {% if discussion.status == 'solved' %}
+                    <span class="discussion-status status-solved">
+                                <i class="fas fa-check"></i>
+                                SOLVED
+                            </span>
+                    {% else %}
+                    <span class="discussion-status status-open">
+                                <i class="fas fa-clock"></i>
+                                OPEN
+                            </span>
+                    {% endif %}
+
+                </div>
+
+
+                <p class="discussion-description">
+                    {{ discussion.description|default('Open this discussion to view the complete question.')|truncate(180) }}
+                </p>
+
+
+                <!-- TAGS -->
+
+                <div class="discussion-tags">
+
+                    {% if discussion.category %}
+                    <span class="discussion-tag">
+                            {{ discussion.category }}
+                        </span>
+                    {% endif %}
+
+                    {% for tag in discussion.tags|default([]) %}
+                    <a href="{{ url_for('coding.discuss', tag=tag) }}"
+                       class="discussion-tag">
+                        #{{ tag }}
+                    </a>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- FOOTER -->
+
+                <div class="discussion-footer">
+
+                    <div class="discussion-author">
+
+                        <div class="discussion-avatar">
+                            {{ discussion.username|default('U')|first|upper }}
+                        </div>
+
+                        <div>
+                            <strong style="color:#334155">
+                                {{ discussion.username|default('Community Member') }}
+                            </strong>
+
+                            <div>
+                                {{ discussion.created_at|default('Recently') }}
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="discussion-meta">
+
+                            <span>
+                                <i class="far fa-comment"></i>
+                                {{ discussion.answer_count|default(0) }} Answers
+                            </span>
+
+                        <span>
+                                <i class="far fa-eye"></i>
+                                {{ discussion.views|default(0) }} Views
+                            </span>
+
+                        <span>
+                                <i class="far fa-thumbs-up"></i>
+                                {{ discussion.likes|default(0) }} Likes
+                            </span>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+            {% else %}
+
+            <div class="discuss-empty">
+
+                <i class="fas fa-comments"></i>
+
+                <h3>No discussions found</h3>
+
+                <p>
+                    Be the first to start a programming discussion
+                    in the PlacementPro community.
+                </p>
+
+                <button class="discuss-btn discuss-btn-primary"
+                        onclick="openDiscussionModal()">
+                    <i class="fas fa-plus"></i>
+                    Start Discussion
+                </button>
+
+            </div>
+
+            {% endif %}
+
+        </main>
+
+
+        <!-- SIDEBAR -->
+
+        <aside class="discuss-sidebar">
+
+
+            <!-- POPULAR TAGS -->
+
+            <div class="discuss-side-card">
+
+                <h3>
+                    <i class="fas fa-fire"
+                       style="color:#f97316"></i>
+                    Popular Topics
+                </h3>
+
+                <div class="popular-tags">
+
+                    {% for tag in popular_tags|default([]) %}
+
+                    <a href="{{ url_for('coding.discuss', tag=tag.name) }}">
+                        #{{ tag.name }}
+                        {% if tag.count is defined %}
+                        ({{ tag.count }})
+                        {% endif %}
+                    </a>
+
+                    {% endfor %}
+
+                    {% if not popular_tags %}
+                    <span style="font-size:12px;color:#94a3b8">
+                            Topics will appear here.
+                        </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT ACTIVITY -->
+
+            <div class="discuss-side-card">
+
+                <h3>
+                    <i class="fas fa-bolt"
+                       style="color:#6366f1"></i>
+                    Recent Activity
+                </h3>
+
+                {% for activity in recent_activity|default([]) %}
+
+                <div class="activity-item">
+
+                    <div class="activity-dot"></div>
+
+                    <p>
+                        <strong>
+                            {{ activity.username|default('A member') }}
+                        </strong>
+
+                        {{ activity.action|default('participated in a discussion') }}
+
+                        {% if activity.title %}
+                        <br>
+                        <span style="color:#4338ca">
+                            {{ activity.title|truncate(65) }}
+                        </span>
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                {% else %}
+
+                <p style="font-size:12px;color:#94a3b8">
+                    No recent activity available.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- COMMUNITY GUIDELINES -->
+
+            <div class="discuss-side-card discuss-guideline">
+
+                <h3>
+                    <i class="fas fa-shield-alt"
+                       style="color:#6366f1"></i>
+                    Community Guidelines
+                </h3>
+
+                <p>
+                    <i class="fas fa-check-circle"
+                       style="color:#16a34a"></i>
+                    Ask clear and specific questions.
+                    <br><br>
+
+                    <i class="fas fa-check-circle"
+                       style="color:#16a34a"></i>
+                    Share code snippets when necessary.
+                    <br><br>
+
+                    <i class="fas fa-check-circle"
+                       style="color:#16a34a"></i>
+                    Respect other developers.
+                    <br><br>
+
+                    <i class="fas fa-check-circle"
+                       style="color:#16a34a"></i>
+                    Mark your question solved when you find the answer.
+                </p>
+
+            </div>
+
+
+        </aside>
+
+    </div>
+
+</div>
+
+
+<!-- ASK QUESTION MODAL -->
+
+<div class="discuss-modal" id="discussionModal">
+
+    <div class="discuss-modal-content">
+
+        <div class="discuss-modal-header">
+
+            <h2>
+                <i class="fas fa-pen-alt"
+                   style="color:#4361ee"></i>
+                Ask a Question
+            </h2>
+
+            <button class="discuss-close"
+                    onclick="closeDiscussionModal()">
+                &times;
+            </button>
+
+        </div>
+
+
+        <form method="POST"
+              action="{{ url_for('coding.create_discussion') }}">
+
+            <div class="discuss-form-group">
+
+                <label>Question Title *</label>
+
+                <input type="text"
+                       name="title"
+                       placeholder="Example: How does inheritance work in Java?"
+                       maxlength="200"
+                       required>
+
+            </div>
+
+
+            <div class="discuss-form-group">
+
+                <label>Category *</label>
+
+                <select name="category" required>
+
+                    <option value="">Select Category</option>
+
+                    <option value="C">C Programming</option>
+                    <option value="C++">C++</option>
+                    <option value="Java">Java</option>
+                    <option value="Python">Python</option>
+                    <option value="JavaScript">JavaScript</option>
+                    <option value="Web Development">Web Development</option>
+                    <option value="DSA">Data Structures & Algorithms</option>
+                    <option value="Database">Database / SQL</option>
+                    <option value="Interview">Interview Preparation</option>
+                    <option value="Other">Other</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="discuss-form-group">
+
+                <label>Question Description *</label>
+
+                <textarea name="description"
+                          placeholder="Explain your programming problem. Include the code, error message and what you have tried..."
+                          required></textarea>
+
+            </div>
+
+
+            <div class="discuss-form-group">
+
+                <label>Tags</label>
+
+                <input type="text"
+                       name="tags"
+                       placeholder="Java, OOP, Inheritance">
+
+                <small style="color:#94a3b8">
+                    Separate multiple tags using commas.
+                </small>
+
+            </div>
+
+
+            <div style="display:flex;justify-content:flex-end;gap:10px">
+
+                <button type="button"
+                        class="discuss-btn"
+                        style="background:#f1f5f9;color:#475569"
+                        onclick="closeDiscussionModal()">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="discuss-btn discuss-btn-primary">
+                    <i class="fas fa-paper-plane"></i>
+                    Post Question
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    function openDiscussionModal() {
+        document.getElementById("discussionModal").classList.add("show");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeDiscussionModal() {
+        document.getElementById("discussionModal").classList.remove("show");
+        document.body.style.overflow = "";
+    }
+
+    document.getElementById("discussionModal").addEventListener("click", function(e) {
+        if (e.target === this) {
+            closeDiscussionModal();
+        }
+    });
+
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+            closeDiscussionModal();
+        }
+    });
+
+</script>
+
+{% endblock %}

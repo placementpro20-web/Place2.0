@@ -1,158 +1,667 @@
 {% extends "layout.html" %}
+
 {% block title %}AI Live Mock Interview{% endblock %}
+
 {% block css %}
 <style>
-.aii{max-width:1150px;margin:35px auto;padding:0 18px;color:#20243a;font-family:Arial,sans-serif}.aii-head{margin-bottom:25px}.aii-head h1{font-size:30px;font-weight:800;margin:0 0 8px}.aii-head p{color:#858ba3;margin:0}.aii-card{background:#fff;border:1px solid #eceef5;border-radius:18px;padding:24px;margin-bottom:20px;box-shadow:0 8px 28px rgba(30,35,80,.04)}.aii-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.aii label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}.aii select{width:100%;padding:13px;border:1px solid #e4e6ef;border-radius:10px;background:#fff}.aii-btn{border:0;background:#6956e8;color:#fff;border-radius:10px;padding:13px 20px;font-weight:700;cursor:pointer}.aii-btn:disabled{opacity:.5;cursor:not-allowed}.aii-stage{display:none}.aii-stage.active{display:block}.aii-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#777d93;font-size:13px}.aii-question{font-size:22px;line-height:1.5;font-weight:800;margin:24px 0}.aii textarea{width:100%;min-height:150px;border:1px solid #e4e6ef;border-radius:12px;padding:15px;font:inherit;resize:vertical}.aii-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.aii-secondary{background:#f0edff;color:#5945ce}.aii-alert{padding:12px 15px;background:#f5f3ff;color:#5140b8;border-radius:10px;margin-top:14px;font-size:13px}.aii-error{background:#fff0ed;color:#b54737}.aii-progress{height:7px;background:#eeeef5;border-radius:20px;margin-top:18px;overflow:hidden}.aii-progress span{display:block;height:100%;background:#6956e8;width:0}.aii-muted{color:#858ba3;font-size:13px}@media(max-width:700px){.aii-grid{grid-template-columns:1fr}.aii-question{font-size:19px}}
+    .aii{
+        max-width:1150px;
+        margin:35px auto;
+        padding:20px;
+        color:#e8eaff;
+        font-family:Inter,Arial,sans-serif;
+    }
+    .aii *{box-sizing:border-box}
+    .aii-head{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:20px;
+        flex-wrap:wrap;
+        margin-bottom:25px;
+    }
+    .aii-head h1{
+        font-size:32px;
+        font-weight:850;
+        margin:0 0 8px;
+        background:linear-gradient(90deg,#fff,#a99aff);
+        -webkit-background-clip:text;
+        -webkit-text-fill-color:transparent;
+    }
+    .aii-head p{color:#9da5c8;margin:0}
+    .aii-badge{
+        padding:10px 16px;
+        border:1px solid #5143a5;
+        background:#211b45;
+        border-radius:30px;
+        color:#bdb2ff;
+        font-size:12px;
+        font-weight:800;
+    }
+    .aii-card{
+        background:linear-gradient(145deg,#171b35,#101329);
+        border:1px solid #292e54;
+        border-radius:22px;
+        padding:28px;
+        margin-bottom:22px;
+        box-shadow:0 15px 45px rgba(0,0,0,.22);
+    }
+    .aii-card h2{margin:0 0 22px;font-size:21px}
+    .aii-grid{
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:18px;
+    }
+    .aii label{
+        display:block;
+        font-size:13px;
+        font-weight:700;
+        color:#c8ccef;
+        margin-bottom:9px;
+    }
+    .aii select,.aii textarea{
+        width:100%;
+        padding:14px;
+        border:1px solid #343b65;
+        border-radius:12px;
+        background:#0d1127;
+        color:#fff;
+        outline:none;
+        font:inherit;
+    }
+    .aii select:focus,.aii textarea:focus{
+        border-color:#9380ff;
+        box-shadow:0 0 0 3px #7962ff22;
+    }
+    .aii-btn{
+        border:0;
+        background:linear-gradient(100deg,#7657ff,#a05cff);
+        color:white;
+        border-radius:12px;
+        padding:14px 22px;
+        font-weight:800;
+        cursor:pointer;
+        transition:.2s;
+    }
+    .aii-btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+    .aii-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .aii-secondary{
+        background:#252a4b;
+        border:1px solid #414873;
+    }
+    .aii-stage{display:none}
+    .aii-stage.active{display:block}
+    .aii-top{
+        display:flex;
+        justify-content:space-between;
+        flex-wrap:wrap;
+        gap:12px;
+        color:#aab1d1;
+        font-size:13px;
+    }
+    .aii-question{
+        font-size:25px;
+        line-height:1.55;
+        font-weight:800;
+        margin:30px 0 18px;
+        color:#fff;
+    }
+    .aii-progress{
+        height:8px;
+        background:#292e4d;
+        border-radius:20px;
+        margin-top:20px;
+        overflow:hidden;
+    }
+    .aii-progress span{
+        display:block;
+        height:100%;
+        width:0;
+        background:linear-gradient(90deg,#785aff,#c16cff);
+        transition:width .4s;
+    }
+    .aii textarea{
+        min-height:180px;
+        resize:vertical;
+        line-height:1.7;
+    }
+    .aii-actions{
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-top:17px;
+    }
+    .aii-muted{color:#929bbd;font-size:13px}
+    .aii-alert{
+        padding:14px 17px;
+        background:#211d43;
+        border:1px solid #5144a0;
+        color:#c9c1ff;
+        border-radius:12px;
+        margin-top:17px;
+        font-size:13px;
+    }
+    .aii-error{
+        background:#401e32;
+        border-color:#8e385c;
+        color:#ffb7ce;
+    }
+    .aii-monitor{
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-top:22px;
+    }
+    .aii-monitor-item{
+        flex:1;
+        min-width:130px;
+        padding:13px;
+        background:#10152c;
+        border:1px solid #2d345a;
+        border-radius:12px;
+    }
+    .aii-monitor-item span{
+        display:block;
+        color:#929bbd;
+        font-size:11px;
+        margin-bottom:7px;
+    }
+    .aii-monitor-item strong{font-size:19px;color:#d9d3ff}
+    .aii-security{
+        padding:15px;
+        background:#101a2b;
+        border:1px solid #274d59;
+        color:#9be5d5;
+        border-radius:12px;
+        font-size:12px;
+        line-height:1.7;
+        margin-top:20px;
+    }
+    .aii-focus{
+        padding:12px 15px;
+        background:#211d43;
+        border-left:3px solid #947aff;
+        border-radius:8px;
+        color:#c6bdff;
+        font-size:13px;
+    }
+    @media(max-width:750px){
+        .aii-grid{grid-template-columns:1fr}
+        .aii-card{padding:20px}
+        .aii-question{font-size:20px}
+        .aii-head h1{font-size:25px}
+    }
 </style>
 {% endblock %}
+
 {% block content %}
 <div class="aii">
-    <div class="aii-head">
-        <h1>AI Live Mock Interview</h1>
-        <p>Practice with an AI interviewer, answer by voice or text, and receive a detailed performance report.</p>
-    </div>
-    <section class="aii-card" id="setup">
-        <h2>Configure Your Interview</h2>
-        <div class="aii-grid">
-            <div><label for="role">Job Role</label><select id="role">{% for role in roles %}<option>{{ role }}</option>{% endfor %}</select></div>
-            <div><label for="difficulty">Difficulty</label><select id="difficulty">{% for level in levels %}<option>{{ level }}</option>{% endfor %}</select></div>
-            <div><label for="language">Interview Language</label><select id="language">{% for language in languages %}<option>{{ language }}</option>{% endfor %}</select></div>
-        </div>
-        <div style="max-width:240px;margin-top:15px"><label for="duration">Duration</label><select id="duration"><option value="10">10 minutes</option><option value="15" selected>15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div>
-        <button class="aii-btn" id="startBtn" style="margin-top:20px" onclick="startInterview()">Start AI Interview <i class="fas fa-arrow-right"></i></button>
-        <div id="setupMessage" class="aii-alert" hidden></div>
-    </section>
-    <section class="aii-card aii-stage" id="stage">
-        <div class="aii-top"><span id="questionCount">Question 1</span><span id="timer">Interview in progress</span></div>
-        <div class="aii-progress"><span id="progress"></span></div>
-        <div class="aii-question" id="questionText"></div>
-        <div class="aii-muted" id="focusArea"></div>
-        <label for="answer" style="margin-top:22px">Your Answer</label>
-        <textarea id="answer" placeholder="Speak using the microphone or type your answer here..."></textarea>
-        <div class="aii-actions">
-            <button class="aii-btn aii-secondary" id="micBtn" onclick="toggleMic()"><i class="fas fa-microphone"></i> Start Speaking</button>
-            <button class="aii-btn" id="nextBtn" onclick="submitAnswer()">Submit Answer</button>
-            <button class="aii-btn aii-secondary" onclick="speakQuestion()">Repeat Question</button>
-        </div>
-        <div id="stageMessage" class="aii-alert" hidden></div>
-    </section>
-</div>
-<script>
-let interviewToken=null;
-let totalQuestions=0;
-let questionNumber=0;
-let recognition=null;
-let timerSeconds=0;
-let timerInterval=null;
-let interviewFinished=false;
 
-function message(id,text,error=false){
-    const el=document.getElementById(id);
-    el.textContent=text;
-    el.hidden=false;
-    el.classList.toggle('aii-error',error);
-}
-function speakQuestion(){
-    if(!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const utterance=new SpeechSynthesisUtterance(document.getElementById('questionText').textContent);
-    const language=document.getElementById('language').value;
-    utterance.lang=language==='Hindi'?'hi-IN':'en-IN';
-    speechSynthesis.speak(utterance);
-}
-function startTimer(){
-    timerInterval=setInterval(()=>{
-        timerSeconds++;
-        const m=String(Math.floor(timerSeconds/60)).padStart(2,'0');
-        const s=String(timerSeconds%60).padStart(2,'0');
-        document.getElementById('timer').textContent=`Elapsed ${m}:${s}`;
-    },1000);
-}
-function showQuestion(data){
-    questionNumber=data.question_number;
-    totalQuestions=data.total_questions;
-    document.getElementById('questionCount').textContent=`Question ${questionNumber} of ${totalQuestions}`;
-    document.getElementById('questionText').textContent=data.question;
-    document.getElementById('focusArea').textContent=data.focus_area?`Focus area: ${data.focus_area}`:'';
-    document.getElementById('answer').value='';
-    document.getElementById('progress').style.width=((questionNumber-1)/totalQuestions*100)+'%';
-    speakQuestion();
-}
-async function startInterview(){
-    const btn=document.getElementById('startBtn');
-    btn.disabled=true;
-    message('setupMessage','Generating your personalized interview questions...');
-    try{
-        const response=await fetch('/ai-interview/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-            role:document.getElementById('role').value,
-            difficulty:document.getElementById('difficulty').value,
-            language:document.getElementById('language').value,
-            duration:document.getElementById('duration').value
-        })});
-        const data=await response.json();
-        if(!response.ok) throw new Error(data.error||'Unable to start interview.');
-        interviewToken=data.token;
-        totalQuestions=data.total_questions;
-        document.getElementById('setup').style.display='none';
-        document.getElementById('stage').classList.add('active');
-        showQuestion(data);
-        startTimer();
-    }catch(error){message('setupMessage',error.message,true);btn.disabled=false;}
-}
-async function submitAnswer(){
-    if(interviewFinished)return;
-    const answer=document.getElementById('answer').value.trim();
-    if(!answer){message('stageMessage','Please enter or record your answer first.',true);return;}
-    const btn=document.getElementById('nextBtn');
-    btn.disabled=true;
-    try{
-        const response=await fetch('/ai-interview/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:interviewToken,answer})});
-        const data=await response.json();
-        if(!response.ok)throw new Error(data.error||'Unable to save answer.');
-        if(data.complete){
-            document.getElementById('questionText').textContent='All questions completed. Your answers are ready for AI evaluation.';
-            document.getElementById('answer').style.display='none';
-            document.getElementById('micBtn').style.display='none';
-            document.getElementById('nextBtn').textContent='Generate My AI Result';
-            document.getElementById('nextBtn').onclick=finishInterview;
-            document.getElementById('progress').style.width='100%';
-        }else{
-            showQuestion(data);
-        }
-    }catch(error){message('stageMessage',error.message,true);}
-    finally{btn.disabled=false;}
-}
-async function finishInterview(){
-    if(interviewFinished)return;
-    const btn=document.getElementById('nextBtn');
-    btn.disabled=true;
-    btn.textContent='AI is evaluating your answers...';
-    try{
-        const response=await fetch('/ai-interview/finish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:interviewToken})});
-        const data=await response.json();
-        if(!response.ok)throw new Error(data.error||'Evaluation failed.');
-        interviewFinished=true;
-        clearInterval(timerInterval);
-        window.location.href=data.redirect;
-    }catch(error){message('stageMessage',error.message,true);btn.disabled=false;btn.textContent='Retry AI Evaluation';}
-}
-function toggleMic(){
-    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SpeechRecognition){message('stageMessage','Speech recognition is not supported in this browser. Try Chrome or type your answer.',true);return;}
-    if(recognition){recognition.stop();recognition=null;document.getElementById('micBtn').innerHTML='<i class="fas fa-microphone"></i> Start Speaking';return;}
-    recognition=new SpeechRecognition();
-    recognition.lang=document.getElementById('language').value==='Hindi'?'hi-IN':'en-IN';
-    recognition.continuous=true;
-    recognition.interimResults=true;
-    recognition.onresult=event=>{
-        let text='';
-        for(let i=0;i<event.results.length;i++)text+=event.results[i][0].transcript+' ';
-        document.getElementById('answer').value=text.trim();
+    <div class="aii-head">
+        <div>
+            <h1><i class="fas fa-robot"></i> AI Live Interview</h1>
+            <p>Experience a personalized AI-powered placement interview.</p>
+        </div>
+        <div class="aii-badge">
+            <i class="fas fa-circle"></i> AI INTERVIEW SYSTEM
+        </div>
+    </div>
+
+    <section class="aii-card" id="setup">
+
+        <h2><i class="fas fa-sliders"></i> Configure Your Interview</h2>
+
+        <div class="aii-grid">
+
+            <div>
+                <label for="role">Job Role</label>
+                <select id="role">
+                    {% for role in roles %}
+                    <option>{{ role }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="difficulty">Difficulty Level</label>
+                <select id="difficulty">
+                    {% for level in levels %}
+                    <option>{{ level }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="language">Interview Language</label>
+                <select id="language">
+                    {% for language in languages %}
+                    <option>{{ language }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <div style="max-width:300px;margin-top:20px">
+            <label for="duration">Interview Duration</label>
+            <select id="duration">
+                <option value="10">10 Minutes</option>
+                <option value="15" selected>15 Minutes</option>
+                <option value="20">20 Minutes</option>
+                <option value="30">30 Minutes</option>
+            </select>
+        </div>
+
+        <div class="aii-security">
+            <i class="fas fa-shield-alt"></i>
+            <strong>Interview Integrity Monitoring</strong><br>
+            This interview records paste events, tab visibility changes,
+            and focus losses to identify unusual activity. These signals
+            are indicators only and do not prove AI-generated answers.
+            No webcam monitoring is enabled.
+        </div>
+
+        <button class="aii-btn" id="startBtn"
+                style="margin-top:22px"
+                onclick="startInterview()">
+            Start AI Interview <i class="fas fa-arrow-right"></i>
+        </button>
+
+        <div id="setupMessage" class="aii-alert" hidden></div>
+
+    </section>
+
+    <section class="aii-card aii-stage" id="stage">
+
+        <div class="aii-top">
+            <span id="questionCount">Question 1</span>
+            <span id="timer">00:00</span>
+        </div>
+
+        <div class="aii-progress">
+            <span id="progress"></span>
+        </div>
+
+        <div class="aii-question" id="questionText"></div>
+
+        <div class="aii-focus" id="focusArea"></div>
+
+        <label for="answer" style="margin-top:25px">
+            <i class="fas fa-comment-dots"></i> Your Answer
+        </label>
+
+        <textarea id="answer"
+                  placeholder="Type your answer here or use the microphone..."></textarea>
+
+        <div class="aii-actions">
+
+            <button class="aii-btn aii-secondary"
+                    id="micBtn"
+                    onclick="toggleMic()">
+                <i class="fas fa-microphone"></i> Start Speaking
+            </button>
+
+            <button class="aii-btn"
+                    id="nextBtn"
+                    onclick="submitAnswer()">
+                Submit Answer <i class="fas fa-arrow-right"></i>
+            </button>
+
+            <button class="aii-btn aii-secondary"
+                    onclick="speakQuestion()">
+                <i class="fas fa-volume-up"></i> Repeat Question
+            </button>
+
+        </div>
+
+        <div class="aii-monitor">
+
+            <div class="aii-monitor-item">
+                <span>Paste Events</span>
+                <strong id="pasteCount">0</strong>
+            </div>
+
+            <div class="aii-monitor-item">
+                <span>Tab Switches</span>
+                <strong id="tabCount">0</strong>
+            </div>
+
+            <div class="aii-monitor-item">
+                <span>Focus Losses</span>
+                <strong id="focusCount">0</strong>
+            </div>
+
+        </div>
+
+        <div class="aii-security">
+            <i class="fas fa-shield-alt"></i>
+            Integrity monitoring is active during this interview.
+            Your activity indicators will be included in the interview submission.
+        </div>
+
+        <div id="stageMessage" class="aii-alert" hidden></div>
+
+    </section>
+
+</div>
+
+<script>
+    let interviewToken = null;
+    let totalQuestions = 0;
+    let questionNumber = 0;
+    let recognition = null;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let interviewFinished = false;
+
+    let questionStartedAt = 0;
+    let questionPasteCount = 0;
+
+    let detectionStats = {
+        pasteEvents: 0,
+        tabSwitches: 0,
+        focusLosses: 0
     };
-    recognition.onerror=()=>message('stageMessage','Microphone recognition stopped. You can type your answer.',true);
-    recognition.onend=()=>{recognition=null;document.getElementById('micBtn').innerHTML='<i class="fas fa-microphone"></i> Start Speaking';};
-    recognition.start();
-    document.getElementById('micBtn').innerHTML='<i class="fas fa-stop"></i> Stop Speaking';
-}
+
+    function message(id, text, error = false) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.hidden = false;
+        el.classList.toggle('aii-error', error);
+    }
+
+    function updateMonitor() {
+        document.getElementById('pasteCount').textContent =
+            detectionStats.pasteEvents;
+
+        document.getElementById('tabCount').textContent =
+            detectionStats.tabSwitches;
+
+        document.getElementById('focusCount').textContent =
+            detectionStats.focusLosses;
+    }
+
+    document.addEventListener('paste', function(event) {
+        if (!interviewToken || interviewFinished) return;
+
+        if (event.target.id === 'answer') {
+            detectionStats.pasteEvents++;
+            questionPasteCount++;
+            updateMonitor();
+        }
+    });
+
+    document.addEventListener('visibilitychange', function() {
+        if (!interviewToken || interviewFinished) return;
+
+        if (document.hidden) {
+            detectionStats.tabSwitches++;
+            updateMonitor();
+        }
+    });
+
+    window.addEventListener('blur', function() {
+        if (!interviewToken || interviewFinished) return;
+
+        detectionStats.focusLosses++;
+        updateMonitor();
+    });
+
+    function speakQuestion() {
+        if (!('speechSynthesis' in window)) return;
+
+        speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(
+            document.getElementById('questionText').textContent
+        );
+
+        const language = document.getElementById('language').value;
+
+        utterance.lang = language === 'Hindi' ? 'hi-IN' : 'en-IN';
+
+        speechSynthesis.speak(utterance);
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timerSeconds++;
+
+            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const s = String(timerSeconds % 60).padStart(2, '0');
+
+            document.getElementById('timer').textContent = `${m}:${s}`;
+
+        }, 1000);
+    }
+
+    function showQuestion(data) {
+        questionNumber = data.question_number;
+        totalQuestions = data.total_questions;
+
+        questionStartedAt = Date.now();
+        questionPasteCount = 0;
+
+        document.getElementById('questionCount').textContent =
+            `Question ${questionNumber} of ${totalQuestions}`;
+
+        document.getElementById('questionText').textContent = data.question;
+
+        document.getElementById('focusArea').textContent =
+            data.focus_area ? `Focus Area: ${data.focus_area}` : '';
+
+        document.getElementById('answer').value = '';
+
+        document.getElementById('progress').style.width =
+            ((questionNumber - 1) / totalQuestions * 100) + '%';
+
+        speakQuestion();
+    }
+
+    async function startInterview() {
+        const btn = document.getElementById('startBtn');
+
+        btn.disabled = true;
+
+        message('setupMessage', 'Generating personalized AI interview questions...');
+
+        try {
+            const response = await fetch('/ai-interview/start', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    role: document.getElementById('role').value,
+                    difficulty: document.getElementById('difficulty').value,
+                    language: document.getElementById('language').value,
+                    duration: document.getElementById('duration').value
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Unable to start interview.');
+            }
+
+            interviewToken = data.token;
+            totalQuestions = data.total_questions;
+
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('stage').classList.add('active');
+
+            showQuestion(data);
+            startTimer();
+
+        } catch (error) {
+            message('setupMessage', error.message, true);
+            btn.disabled = false;
+        }
+    }
+
+    async function submitAnswer() {
+        if (interviewFinished) return;
+
+        const answer = document.getElementById('answer').value.trim();
+
+        if (!answer) {
+            message('stageMessage', 'Please enter or record your answer first.', true);
+            return;
+        }
+
+        const btn = document.getElementById('nextBtn');
+        btn.disabled = true;
+
+        const monitoring = {
+            response_seconds: Math.max(
+                0,
+                Math.round((Date.now() - questionStartedAt) / 1000)
+            ),
+            pasted: questionPasteCount > 0,
+            paste_events: questionPasteCount,
+            tab_switches: detectionStats.tabSwitches,
+            focus_losses: detectionStats.focusLosses
+        };
+
+        try {
+            const response = await fetch('/ai-interview/answer', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    token: interviewToken,
+                    answer: answer,
+                    monitoring: monitoring
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Unable to save answer.');
+            }
+
+            if (data.complete) {
+                document.getElementById('questionText').textContent =
+                    'All questions completed. Your answers are ready for AI evaluation.';
+
+                document.getElementById('answer').style.display = 'none';
+                document.getElementById('micBtn').style.display = 'none';
+
+                btn.textContent = 'Generate My AI Result';
+                btn.onclick = finishInterview;
+
+                document.getElementById('progress').style.width = '100%';
+
+            } else {
+                showQuestion(data);
+            }
+
+        } catch (error) {
+            message('stageMessage', error.message, true);
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function finishInterview() {
+        if (interviewFinished) return;
+
+        const btn = document.getElementById('nextBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'AI is evaluating your answers...';
+
+        try {
+            const response = await fetch('/ai-interview/finish', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    token: interviewToken,
+                    monitoring: detectionStats
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Evaluation failed.');
+            }
+
+            interviewFinished = true;
+
+            clearInterval(timerInterval);
+
+            window.location.href = data.redirect;
+
+        } catch (error) {
+            message('stageMessage', error.message, true);
+
+            btn.disabled = false;
+            btn.textContent = 'Retry AI Evaluation';
+        }
+    }
+
+    function toggleMic() {
+        const SpeechRecognition =
+            window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            message(
+                'stageMessage',
+                'Speech recognition is not supported. Try Chrome or type your answer.',
+                true
+            );
+            return;
+        }
+
+        if (recognition) {
+            recognition.stop();
+            recognition = null;
+
+            document.getElementById('micBtn').innerHTML =
+                '<i class="fas fa-microphone"></i> Start Speaking';
+
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+
+        recognition.lang =
+            document.getElementById('language').value === 'Hindi'
+                ? 'hi-IN'
+                : 'en-IN';
+
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = event => {
+            let text = '';
+
+            for (let i = 0; i < event.results.length; i++) {
+                text += event.results[i][0].transcript + ' ';
+            }
+
+            document.getElementById('answer').value = text.trim();
+        };
+
+        recognition.onerror = () => {
+            message(
+                'stageMessage',
+                'Microphone recognition stopped. You can type your answer.',
+                true
+            );
+        };
+
+        recognition.onend = () => {
+            recognition = null;
+
+            document.getElementById('micBtn').innerHTML =
+                '<i class="fas fa-microphone"></i> Start Speaking';
+        };
+
+        recognition.start();
+
+        document.getElementById('micBtn').innerHTML =
+            '<i class="fas fa-stop"></i> Stop Speaking';
+    }
 </script>
 {% endblock %}

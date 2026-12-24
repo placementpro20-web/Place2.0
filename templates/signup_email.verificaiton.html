@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+
+{% block title %}Sign Up | PlacementPro{% endblock %}
+
+{% block content %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/login.css') }}">
+
+<div class="login-page">
+    <div class="login-left">
+        <div class="brand">
+            <div class="brand-logo">🎓</div>
+            <h1>Placement Training Portal</h1>
+            <p>Build Your Skills • Get Placed • Achieve Your Dream Career</p>
+        </div>
+
+        <div class="feature-list">
+            <div class="feature-item"><i class="fas fa-circle-check"></i><span>1000+ Mock Tests</span></div>
+            <div class="feature-item"><i class="fas fa-circle-check"></i><span>Interview Preparation</span></div>
+            <div class="feature-item"><i class="fas fa-circle-check"></i><span>AI Resume Builder</span></div>
+            <div class="feature-item"><i class="fas fa-circle-check"></i><span>Communication Skills</span></div>
+            <div class="feature-item"><i class="fas fa-circle-check"></i><span>Placement Dashboard</span></div>
+        </div>
+    </div>
+
+    <div class="login-right">
+        <div class="login-card">
+            <h2>Create Account 🚀</h2>
+            <p class="subtitle">Verify your email to activate your PlacementPro account.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <a href="{{ url_for('google_login') }}" class="google-btn">
+                <img src="https://developers.google.com/identity/images/g-logo.png"
+                     alt="Google">
+                Continue with Google
+            </a>
+
+            <div class="divider"><span>OR SIGN UP WITH EMAIL</span></div>
+
+            <form action="{{ url_for('signup') }}" method="POST">
+                <div class="input-group">
+                    <label for="name">Full Name</label>
+                    <div class="input-box">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="name" name="name"
+                               placeholder="Enter your full name"
+                               maxlength="150" autocomplete="name" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-box">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email"
+                               placeholder="Enter an email you can access"
+                               maxlength="254" autocomplete="email"
+                               inputmode="email" required>
+                    </div>
+                    <small>A 6-digit code will be sent to this address.</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <div class="input-box">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password"
+                               placeholder="Create password"
+                               autocomplete="new-password" minlength="12" required>
+                        <i class="fas fa-eye toggle-password"
+                           onclick="togglePassword()"></i>
+                    </div>
+                    <small>At least 12 characters, including uppercase, lowercase and a number.</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <div class="input-box">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="confirm_password"
+                               name="confirm_password"
+                               placeholder="Confirm password"
+                               autocomplete="new-password" minlength="12" required>
+                    </div>
+                </div>
+
+                <button class="login-btn" type="submit">Send Verification Code</button>
+            </form>
+
+            <div class="bottom-links">
+                Already have an account? <a href="{{ url_for('login') }}">Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+{% endblock %}

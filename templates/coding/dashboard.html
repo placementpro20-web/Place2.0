@@ -1,0 +1,581 @@
+{% extends "layout.html" %}
+
+{% block title %}Coding Dashboard | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    .coding-dashboard {
+        max-width: 1400px;
+        margin: auto;
+        padding: 25px 15px;
+        color: var(--text-color, #1f2937);
+    }
+
+    .coding-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+    .coding-header h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .coding-header p {
+        color: #777;
+        margin: 0;
+    }
+
+    .coding-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        background: #4f46e5;
+        color: white;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+    .coding-btn:hover {
+        background: #3730a3;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .coding-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        background: var(--card-bg, #fff);
+        border: 1px solid var(--border-color, #e5e7eb);
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 4px 15px rgba(0,0,0,.04);
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+    }
+
+    .purple { background: #ede9fe; color: #6d28d9; }
+    .green { background: #dcfce7; color: #15803d; }
+    .orange { background: #ffedd5; color: #c2410c; }
+    .blue { background: #dbeafe; color: #1d4ed8; }
+
+    .stat-card h2 {
+        font-size: 27px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .stat-card p {
+        color: #888;
+        margin: 5px 0 0;
+        font-size: 14px;
+    }
+
+    .coding-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 22px;
+        margin-bottom: 25px;
+    }
+
+    .coding-panel {
+        background: var(--card-bg, #fff);
+        border: 1px solid var(--border-color, #e5e7eb);
+        border-radius: 15px;
+        padding: 23px;
+        box-shadow: 0 4px 15px rgba(0,0,0,.04);
+    }
+
+    .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .panel-heading h3 {
+        font-size: 19px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .panel-heading a {
+        color: #4f46e5;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .progress-item {
+        margin-bottom: 22px;
+    }
+
+    .progress-info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 9px;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .progress-track {
+        height: 9px;
+        background: #eee;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 20px;
+    }
+
+    .easy-fill { background: #16a34a; }
+    .medium-fill { background: #f59e0b; }
+    .hard-fill { background: #ef4444; }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 17px;
+        margin-bottom: 25px;
+    }
+
+    .feature-card {
+        display: block;
+        padding: 21px;
+        border: 1px solid var(--border-color, #e5e7eb);
+        background: var(--card-bg, #fff);
+        border-radius: 14px;
+        text-decoration: none;
+        color: inherit;
+        transition: .2s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 22px rgba(0,0,0,.08);
+        border-color: #818cf8;
+        color: inherit;
+    }
+
+    .feature-card i {
+        font-size: 23px;
+        color: #4f46e5;
+        margin-bottom: 13px;
+    }
+
+    .feature-card h4 {
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+
+    .feature-card p {
+        color: #888;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .submission-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .submission-table th,
+    .submission-table td {
+        padding: 13px 10px;
+        border-bottom: 1px solid var(--border-color, #eee);
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .submission-table th {
+        color: #888;
+        font-weight: 700;
+    }
+
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-success {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-failed {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px 10px;
+        color: #888;
+    }
+
+    .empty-state i {
+        font-size: 35px;
+        margin-bottom: 12px;
+        color: #a5b4fc;
+    }
+
+    @media(max-width: 1000px) {
+        .coding-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .coding-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .feature-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 600px) {
+        .coding-header h1 {
+            font-size: 24px;
+        }
+
+        .coding-stats {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 15px;
+        }
+
+        .stat-card h2 {
+            font-size: 22px;
+        }
+
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .coding-panel {
+            padding: 16px;
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="coding-dashboard">
+
+    <!-- Header -->
+    <div class="coding-header">
+        <div>
+            <h1><i class="fa-solid fa-code"></i> Coding Dashboard</h1>
+            <p>Practice coding, improve your problem-solving skills and prepare for technical interviews.</p>
+        </div>
+
+        <a href="{{ url_for('coding.problems') }}" class="coding-btn">
+            <i class="fa-solid fa-play"></i>
+            Start Practicing
+        </a>
+    </div>
+
+
+    <!-- Statistics -->
+    <div class="coding-stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div>
+                    <h2>{{ stats.solved|default(0) }}</h2>
+                    <p>Problems Solved</p>
+                </div>
+                <div class="stat-icon purple">
+                    <i class="fa-solid fa-check-double"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div>
+                    <h2>{{ stats.submissions|default(0) }}</h2>
+                    <p>Total Submissions</p>
+                </div>
+                <div class="stat-icon green">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div>
+                    <h2>{{ stats.accuracy|default(0) }}%</h2>
+                    <p>Accuracy</p>
+                </div>
+                <div class="stat-icon orange">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div>
+                    <h2>{{ stats.streak|default(0) }}</h2>
+                    <p>Practice Streak</p>
+                </div>
+                <div class="stat-icon blue">
+                    <i class="fa-solid fa-fire"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Progress and Daily Challenge -->
+    <div class="coding-grid">
+
+        <div class="coding-panel">
+
+            <div class="panel-heading">
+                <h3><i class="fa-solid fa-chart-line"></i> Your Progress</h3>
+                <a href="{{ url_for('coding.problems') }}">View Problems</a>
+            </div>
+
+            {% set easy = stats.easy_solved|default(0) %}
+            {% set medium = stats.medium_solved|default(0) %}
+            {% set hard = stats.hard_solved|default(0) %}
+
+            {% set easy_total = stats.easy_total|default(100) %}
+            {% set medium_total = stats.medium_total|default(100) %}
+            {% set hard_total = stats.hard_total|default(100) %}
+
+            <div class="progress-item">
+                <div class="progress-info">
+                    <span>Easy</span>
+                    <span>{{ easy }} / {{ easy_total }}</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill easy-fill"
+                         style="width: {{ (easy / easy_total * 100) if easy_total else 0 }}%">
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-info">
+                    <span>Medium</span>
+                    <span>{{ medium }} / {{ medium_total }}</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill medium-fill"
+                         style="width: {{ (medium / medium_total * 100) if medium_total else 0 }}%">
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-info">
+                    <span>Hard</span>
+                    <span>{{ hard }} / {{ hard_total }}</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill hard-fill"
+                         style="width: {{ (hard / hard_total * 100) if hard_total else 0 }}%">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Daily Challenge -->
+        <div class="coding-panel">
+
+            <div class="panel-heading">
+                <h3><i class="fa-solid fa-trophy"></i> Daily Challenge</h3>
+            </div>
+
+            {% if daily_challenge %}
+
+            <h4>{{ daily_challenge.title }}</h4>
+
+            <p style="color:#888;font-size:14px;">
+                {{ daily_challenge.description|default('Solve today’s coding challenge and improve your skills.') }}
+            </p>
+
+            <p>
+                <strong>Difficulty:</strong>
+                {{ daily_challenge.difficulty|default('Medium') }}
+            </p>
+
+            <a href="{{ url_for('coding.problem_detail', problem_id=daily_challenge.id) }}"
+               class="coding-btn">
+                Solve Challenge
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            {% else %}
+
+            <div class="empty-state">
+                <i class="fa-solid fa-calendar-check"></i>
+                <p>No daily challenge available right now.</p>
+                <a href="{{ url_for('coding.problems') }}">Explore Problems</a>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Coding Features -->
+    <div class="coding-panel" style="margin-bottom:25px;">
+
+        <div class="panel-heading">
+            <h3><i class="fa-solid fa-layer-group"></i> Coding Learning Center</h3>
+        </div>
+
+        <div class="feature-grid">
+
+            <a href="{{ url_for('coding.problems') }}" class="feature-card">
+                <i class="fa-solid fa-code"></i>
+                <h4>Practice Problems</h4>
+                <p>Solve DSA and programming questions by difficulty and topic.</p>
+            </a>
+
+            <a href="{{ url_for('coding.contests') }}" class="feature-card">
+                <i class="fa-solid fa-medal"></i>
+                <h4>Live Contests</h4>
+                <p>Participate in coding contests and test your speed.</p>
+            </a>
+
+            <a href="{{ url_for('coding.roadmap') }}" class="feature-card">
+                <i class="fa-solid fa-route"></i>
+                <h4>DSA Roadmap</h4>
+                <p>Follow a structured roadmap from basics to advanced DSA.</p>
+            </a>
+
+            <a href="{{ url_for('coding.technical_round') }}" class="feature-card">
+                <i class="fa-solid fa-laptop-code"></i>
+                <h4>Technical Round</h4>
+                <p>Prepare for company-style technical interview rounds.</p>
+            </a>
+
+            <a href="{{ url_for('coding.notes') }}" class="feature-card">
+                <i class="fa-solid fa-book"></i>
+                <h4>My Notes</h4>
+                <p>Save important coding concepts, solutions and revision notes.</p>
+            </a>
+
+            <a href="{{ url_for('coding.leaderboard') }}" class="feature-card">
+                <i class="fa-solid fa-ranking-star"></i>
+                <h4>Leaderboard</h4>
+                <p>Compare your coding performance with other learners.</p>
+            </a>
+
+        </div>
+    </div>
+
+
+    <!-- Recent Submissions -->
+    <div class="coding-panel">
+
+        <div class="panel-heading">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Submissions</h3>
+
+            <a href="{{ url_for('coding.submissions') }}">
+                View All
+            </a>
+        </div>
+
+        {% if recent_submissions %}
+
+        <table class="submission-table">
+            <thead>
+            <tr>
+                <th>Problem</th>
+                <th>Language</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for submission in recent_submissions %}
+            <tr>
+                <td>{{ submission.problem_title }}</td>
+                <td>{{ submission.language }}</td>
+                <td>
+                    {% if submission.status == 'Accepted' %}
+                    <span class="status-badge status-success">Accepted</span>
+                    {% else %}
+                    <span class="status-badge status-failed">
+                                {{ submission.status }}
+                            </span>
+                    {% endif %}
+                </td>
+                <td>{{ submission.created_at }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty-state">
+            <i class="fa-solid fa-code"></i>
+            <h4>No submissions yet</h4>
+            <p>Start solving coding problems to see your submission history here.</p>
+
+            <a href="{{ url_for('coding.problems') }}" class="coding-btn">
+                Start Coding
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,652 @@
+```html
+{% extends "layout.html" %}
+
+{% block title %}Coding Center | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    /* =========================================
+       PLACEMENTPRO - ADVANCED CODING CENTER
+    ========================================= */
+
+    .coding-app {
+        --cc-primary: #5367f2;
+        --cc-purple: #8658ef;
+        --cc-dark: #111a32;
+        --cc-text: #202b45;
+        --cc-muted: #8490a8;
+        --cc-border: #e9edf5;
+        --cc-bg: #f5f7fc;
+        --cc-white: #fff;
+
+        display: flex;
+        min-height: 780px;
+        background: var(--cc-bg);
+        color: var(--cc-text);
+        font-family: Inter, sans-serif;
+    }
+
+    .coding-app * {
+        box-sizing: border-box;
+    }
+
+    .coding-app a {
+        text-decoration: none;
+    }
+
+    /* SIDEBAR */
+
+    .cc-sidebar {
+        width: 265px;
+        flex-shrink: 0;
+        padding: 24px 17px;
+        background: #fff;
+        border-right: 1px solid var(--cc-border);
+        display: flex;
+        flex-direction: column;
+        transition: .3s ease;
+    }
+
+    .cc-sidebar-heading {
+        padding: 0 12px 23px;
+        border-bottom: 1px solid var(--cc-border);
+    }
+
+    .cc-brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .cc-brand-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        color: white;
+        font-size: 19px;
+        background: linear-gradient(135deg,#4361ee,#8957ef);
+        box-shadow: 0 7px 17px rgba(67,97,238,.2);
+    }
+
+    .cc-brand strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 900;
+        color: #15213c;
+    }
+
+    .cc-brand small {
+        display: block;
+        margin-top: 4px;
+        font-size: 10px;
+        color: #8994aa;
+        font-weight: 600;
+        letter-spacing: .5px;
+    }
+
+    .cc-sidebar-label {
+        padding: 23px 12px 10px;
+        color: #a0a9ba;
+        font-size: 9px;
+        font-weight: 900;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .cc-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .cc-menu a {
+        min-height: 45px;
+        padding: 0 13px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        color: #6f7b93;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s ease;
+    }
+
+    .cc-menu a i {
+        width: 18px;
+        font-size: 14px;
+        text-align: center;
+        color: #929db2;
+    }
+
+    .cc-menu a:hover {
+        color: var(--cc-primary);
+        background: #f3f5ff;
+    }
+
+    .cc-menu a:hover i {
+        color: var(--cc-primary);
+    }
+
+    .cc-menu a.active {
+        color: #fff;
+        background: linear-gradient(120deg,#4d65ed,#7959ec);
+        box-shadow: 0 7px 17px rgba(67,97,238,.19);
+    }
+
+    .cc-menu a.active i {
+        color: white;
+    }
+
+    .cc-menu .cc-menu-badge {
+        margin-left: auto;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: #edf0ff;
+        color: #5367e9;
+        font-size: 9px;
+        font-weight: 900;
+    }
+
+    .cc-menu a.active .cc-menu-badge {
+        background: rgba(255,255,255,.2);
+        color: white;
+    }
+
+    /* SIDEBAR BOTTOM */
+
+    .cc-sidebar-bottom {
+        margin-top: auto;
+    }
+
+    .cc-help-card {
+        padding: 17px;
+        border: 1px solid #e7eaff;
+        border-radius: 15px;
+        background: linear-gradient(145deg,#f4f5ff,#faf8ff);
+    }
+
+    .cc-help-icon {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: white;
+        color: var(--cc-primary);
+    }
+
+    .cc-help-card h4 {
+        margin: 12px 0 6px;
+        font-size: 12px;
+        color: #263451;
+    }
+
+    .cc-help-card p {
+        margin: 0;
+        color: #8792a8;
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    .cc-help-card a {
+        display: inline-block;
+        margin-top: 12px;
+        color: var(--cc-primary);
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    /* MAIN AREA */
+
+    .cc-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* TOP BAR */
+
+    .cc-topbar {
+        min-height: 75px;
+        padding: 0 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        background: white;
+        border-bottom: 1px solid var(--cc-border);
+    }
+
+    .cc-topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .cc-mobile-toggle {
+        width: 38px;
+        height: 38px;
+        display: none;
+        place-items: center;
+        border: 1px solid var(--cc-border);
+        border-radius: 10px;
+        background: white;
+        color: #34415e;
+        cursor: pointer;
+    }
+
+    .cc-breadcrumb {
+        color: #929db1;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .cc-breadcrumb strong {
+        color: #283550;
+    }
+
+    .cc-topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .cc-top-pill {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border: 1px solid var(--cc-border);
+        border-radius: 10px;
+        color: #69758d;
+        background: #fff;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .cc-top-pill i {
+        color: #e9a52d;
+    }
+
+    /* CONTENT */
+
+    .cc-content {
+        max-width: 1600px;
+        width: 100%;
+        margin: auto;
+        padding: 30px;
+    }
+
+    .cc-page-heading {
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .cc-page-heading h1 {
+        margin: 0;
+        color: #182440;
+        font-size: 25px;
+        font-weight: 900;
+        letter-spacing: -.8px;
+    }
+
+    .cc-page-heading p {
+        margin: 7px 0 0;
+        color: #8994a9;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .cc-heading-actions {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .cc-button {
+        min-height: 39px;
+        padding: 0 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid var(--cc-border);
+        border-radius: 10px;
+        background: white;
+        color: #536078;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .cc-button:hover {
+        border-color: #cfd7ff;
+        color: var(--cc-primary);
+        transform: translateY(-1px);
+    }
+
+    .cc-button.primary {
+        border: 0;
+        color: white;
+        background: linear-gradient(120deg,#4b65ed,#8058ed);
+        box-shadow: 0 6px 16px rgba(67,97,238,.2);
+    }
+
+    /* PAGE CONTENT SLOT */
+
+    .cc-page-body {
+        min-width: 0;
+    }
+
+    /* MOBILE OVERLAY */
+
+    .cc-overlay {
+        display: none;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width:1050px) {
+        .cc-sidebar {
+            position: fixed;
+            z-index: 1200;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transform: translateX(-105%);
+            box-shadow: 15px 0 40px rgba(15,30,65,.1);
+        }
+
+        .cc-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .cc-overlay.show {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            background: rgba(13,23,47,.48);
+        }
+
+        .cc-mobile-toggle {
+            display: grid;
+        }
+    }
+
+    @media(max-width:700px) {
+        .cc-topbar {
+            min-height: 62px;
+            padding: 0 14px;
+        }
+
+        .cc-content {
+            padding: 20px 14px;
+        }
+
+        .cc-page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .cc-page-heading h1 {
+            font-size: 21px;
+        }
+
+        .cc-top-pill {
+            padding: 8px;
+            font-size: 9px;
+        }
+
+        .cc-heading-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+    }
+
+    @media(max-width:400px) {
+        .cc-topbar-right .cc-top-pill span {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="coding-app">
+
+    <!-- SIDEBAR -->
+    <aside class="cc-sidebar" id="ccSidebar">
+
+        <div class="cc-sidebar-heading">
+            <div class="cc-brand">
+                <div class="cc-brand-icon">
+                    <i class="fa-solid fa-terminal"></i>
+                </div>
+
+                <div>
+                    <strong>Coding Center</strong>
+                    <small>PLACEMENT PREPARATION</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="cc-sidebar-label">Workspace</div>
+
+        <nav class="cc-menu">
+
+            <a href="/coding-center"
+               class="{% if request.path == '/coding-center' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                Overview
+            </a>
+
+            <a href="/coding-practice"
+               class="{% if request.path.startswith('/coding-practice') %}active{% endif %}">
+                <i class="fa-solid fa-code"></i>
+                Coding Practice
+                <span class="cc-menu-badge">NEW</span>
+            </a>
+
+            <a href="/coding-notes"
+               class="{% if request.path.startswith('/coding-notes') %}active{% endif %}">
+                <i class="fa-solid fa-book-open"></i>
+                Coding Notes
+            </a>
+
+            <a href="/technical-tests"
+               class="{% if request.path.startswith('/technical-tests') %}active{% endif %}">
+                <i class="fa-solid fa-file-circle-check"></i>
+                Technical Rounds
+            </a>
+
+        </nav>
+
+        <div class="cc-sidebar-label">Learning</div>
+
+        <nav class="cc-menu">
+
+            <a href="/coding-topics"
+               class="{% if request.path.startswith('/coding-topics') %}active{% endif %}">
+                <i class="fa-solid fa-layer-group"></i>
+                Subjects & Topics
+            </a>
+
+            <a href="/coding-programs"
+               class="{% if request.path.startswith('/coding-programs') %}active{% endif %}">
+                <i class="fa-solid fa-laptop-code"></i>
+                Program Library
+            </a>
+
+            <a href="/coding-bookmarks"
+               class="{% if request.path.startswith('/coding-bookmarks') %}active{% endif %}">
+                <i class="fa-solid fa-bookmark"></i>
+                Saved Questions
+            </a>
+
+        </nav>
+
+        <div class="cc-sidebar-label">Performance</div>
+
+        <nav class="cc-menu">
+
+            <a href="/coding-progress"
+               class="{% if request.path.startswith('/coding-progress') %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i>
+                My Progress
+            </a>
+
+            <a href="/coding-history"
+               class="{% if request.path.startswith('/coding-history') %}active{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Test History
+            </a>
+
+        </nav>
+
+        <div class="cc-sidebar-bottom">
+            <div class="cc-help-card">
+                <div class="cc-help-icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+
+                <h4>Need help?</h4>
+                <p>Improve your coding skills with structured learning and practice.</p>
+
+                <a href="/interview_questions">
+                    Explore preparation
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MOBILE OVERLAY -->
+    <div class="cc-overlay" id="ccOverlay"></div>
+
+    <!-- MAIN -->
+    <div class="cc-main">
+
+        <!-- TOPBAR -->
+        <header class="cc-topbar">
+
+            <div class="cc-topbar-left">
+
+                <button class="cc-mobile-toggle"
+                        id="ccMobileToggle"
+                        type="button"
+                        aria-label="Toggle coding menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="cc-breadcrumb">
+                    PlacementPro
+                    <i class="fa-solid fa-chevron-right"
+                       style="font-size:8px;margin:0 6px"></i>
+                    <strong>Coding Center</strong>
+                </div>
+
+            </div>
+
+            <div class="cc-topbar-right">
+
+                <div class="cc-top-pill">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Practice Mode</span>
+                </div>
+
+                <a href="/dashboard" class="cc-button">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Main Dashboard
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="cc-content">
+
+            <div class="cc-page-heading">
+
+                <div>
+                    <h1>{% block coding_heading %}Coding Center{% endblock %}</h1>
+
+                    <p>
+                        {% block coding_subtitle %}
+                        Learn, practice and prepare for technical interviews.
+                        {% endblock %}
+                    </p>
+                </div>
+
+                <div class="cc-heading-actions">
+                    {% block coding_actions %}{% endblock %}
+                </div>
+
+            </div>
+
+            <div class="cc-page-body">
+                {% block coding_content %}{% endblock %}
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const sidebar = document.getElementById("ccSidebar");
+        const overlay = document.getElementById("ccOverlay");
+        const toggle = document.getElementById("ccMobileToggle");
+
+        function closeCodingMenu() {
+            sidebar?.classList.remove("open");
+            overlay?.classList.remove("show");
+
+            const icon = toggle?.querySelector("i");
+
+            if (icon) {
+                icon.classList.remove("fa-xmark");
+                icon.classList.add("fa-bars");
+            }
+        }
+
+        toggle?.addEventListener("click", function () {
+
+            const isOpen = sidebar.classList.toggle("open");
+
+            overlay.classList.toggle("show", isOpen);
+
+            const icon = toggle.querySelector("i");
+
+            icon.classList.toggle("fa-bars", !isOpen);
+            icon.classList.toggle("fa-xmark", isOpen);
+
+        });
+
+        overlay?.addEventListener("click", closeCodingMenu);
+
+        document.querySelectorAll(".cc-menu a").forEach(link => {
+            link.addEventListener("click", closeCodingMenu);
+        });
+
+    });
+</script>
+
+{% endblock %}
+```

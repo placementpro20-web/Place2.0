@@ -1,0 +1,599 @@
+{% extends "layout.html" %}
+
+{% block title %}Coding Achievements | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    .ach-page {
+        max-width: 1250px;
+        margin: 28px auto;
+        padding: 0 20px 45px;
+        color: #172033;
+    }
+
+    .ach-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 35px;
+        border-radius: 24px;
+        color: white;
+        background: linear-gradient(125deg,#101a35,#343b9e,#7955e8);
+    }
+
+    .ach-hero:after {
+        content: "🏆";
+        position: absolute;
+        right: 60px;
+        top: 0;
+        font-size: 150px;
+        opacity: .13;
+    }
+
+    .ach-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .ach-badge {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.15);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .ach-hero h1 {
+        font-size: clamp(28px,4vw,39px);
+        font-weight: 850;
+        margin: 16px 0 9px;
+    }
+
+    .ach-hero p {
+        max-width: 650px;
+        color: #e2e5ff;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .ach-stats {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 15px;
+        margin: 22px 0 30px;
+    }
+
+    .ach-stat {
+        padding: 19px;
+        background: white;
+        border: 1px solid #e8eaf2;
+        border-radius: 16px;
+    }
+
+    .ach-stat-icon {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        background: #f0efff;
+        border-radius: 12px;
+        font-size: 19px;
+    }
+
+    .ach-stat strong {
+        display: block;
+        margin-top: 12px;
+        font-size: 25px;
+        font-weight: 850;
+    }
+
+    .ach-stat span {
+        color: #7c869a;
+        font-size: 12px;
+    }
+
+    .ach-section {
+        margin-top: 32px;
+    }
+
+    .ach-section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 13px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .ach-section-head h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 850;
+    }
+
+    .ach-section-head p {
+        margin: 5px 0 0;
+        color: #818ba0;
+        font-size: 13px;
+    }
+
+    .ach-streak {
+        background: linear-gradient(120deg,#fff8ec,#fff);
+        border: 1px solid #f4e1bd;
+        border-radius: 18px;
+        padding: 24px;
+    }
+
+    .ach-streak-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .ach-streak-title {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .ach-fire {
+        font-size: 34px;
+    }
+
+    .ach-streak-title h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 850;
+    }
+
+    .ach-streak-title p {
+        margin: 5px 0 0;
+        color: #8d806d;
+        font-size: 12px;
+    }
+
+    .ach-streak-count {
+        font-size: 29px;
+        font-weight: 900;
+        color: #e77b22;
+    }
+
+    .ach-week {
+        display: grid;
+        grid-template-columns: repeat(7,1fr);
+        gap: 10px;
+        margin-top: 23px;
+    }
+
+    .ach-day {
+        text-align: center;
+        color: #938674;
+        font-size: 11px;
+    }
+
+    .ach-day-circle {
+        width: 38px;
+        height: 38px;
+        margin: 8px auto;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #f5eee3;
+        color: #9b896e;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .ach-day.done .ach-day-circle {
+        background: #ff9a35;
+        color: white;
+    }
+
+    .ach-grid {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 16px;
+    }
+
+    .ach-card {
+        position: relative;
+        text-align: center;
+        background: white;
+        border: 1px solid #e8eaf2;
+        border-radius: 17px;
+        padding: 23px 15px;
+        transition: .2s ease;
+    }
+
+    .ach-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px rgba(30,35,80,.08);
+    }
+
+    .ach-card.locked {
+        background: #fafafd;
+        opacity: .72;
+    }
+
+    .ach-icon {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 14px;
+        display: grid;
+        place-items: center;
+        border-radius: 20px;
+        background: #f0efff;
+        font-size: 29px;
+    }
+
+    .ach-card.locked .ach-icon {
+        filter: grayscale(1);
+        background: #f0f0f3;
+    }
+
+    .ach-card h3 {
+        margin: 0 0 7px;
+        font-size: 15px;
+        font-weight: 850;
+    }
+
+    .ach-card p {
+        min-height: 36px;
+        margin: 0;
+        color: #818ba0;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .ach-points {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 6px 11px;
+        border-radius: 20px;
+        color: #5c4bd2;
+        background: #f0efff;
+        font-size: 11px;
+        font-weight: 850;
+    }
+
+    .ach-status {
+        display: block;
+        margin-top: 10px;
+        color: #16864e;
+        font-size: 11px;
+        font-weight: 850;
+    }
+
+    .ach-card.locked .ach-status {
+        color: #9098a9;
+    }
+
+    .ach-milestones {
+        display: grid;
+        gap: 13px;
+    }
+
+    .ach-milestone {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 17px;
+        border: 1px solid #e8eaf2;
+        background: white;
+        border-radius: 15px;
+    }
+
+    .ach-milestone-icon {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #f0efff;
+        font-size: 20px;
+    }
+
+    .ach-milestone-info {
+        flex: 1;
+    }
+
+    .ach-milestone-info h4 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 850;
+    }
+
+    .ach-milestone-info p {
+        margin: 5px 0 0;
+        color: #818ba0;
+        font-size: 12px;
+    }
+
+    .ach-milestone-progress {
+        width: 150px;
+    }
+
+    .ach-milestone-progress span {
+        display: block;
+        text-align: right;
+        color: #6655d9;
+        font-size: 11px;
+        font-weight: 850;
+        margin-bottom: 6px;
+    }
+
+    .ach-progress-track {
+        height: 7px;
+        background: #eeeef7;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .ach-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg,#6352d7,#9476ff);
+        border-radius: 20px;
+    }
+
+    .ach-empty {
+        padding: 30px;
+        text-align: center;
+        color: #858da0;
+        background: white;
+        border: 1px dashed #d9dce8;
+        border-radius: 15px;
+    }
+
+    @media(max-width:950px) {
+        .ach-grid {
+            grid-template-columns: repeat(3,1fr);
+        }
+
+        .ach-stats {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+
+    @media(max-width:650px) {
+        .ach-page {
+            padding: 0 13px 30px;
+        }
+
+        .ach-hero {
+            padding: 25px 20px;
+        }
+
+        .ach-grid {
+            grid-template-columns: repeat(2,1fr);
+            gap: 10px;
+        }
+
+        .ach-card {
+            padding: 18px 10px;
+        }
+
+        .ach-milestone {
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .ach-milestone-progress {
+            width: 100%;
+        }
+    }
+
+    @media(max-width:380px) {
+        .ach-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ach-page">
+
+    <!-- HERO -->
+    <section class="ach-hero">
+        <div class="ach-hero-content">
+            <span class="ach-badge">PLACEMENTPRO • REWARDS CENTER</span>
+
+            <h1>Coding Achievements 🏆</h1>
+
+            <p>
+                Every problem you solve brings you closer to your next milestone.
+                Earn badges, maintain coding streaks and celebrate your progress.
+            </p>
+        </div>
+    </section>
+
+
+    <!-- STATS -->
+    <section class="ach-stats">
+
+        <div class="ach-stat">
+            <div class="ach-stat-icon">🏅</div>
+            <strong>{{ stats.unlocked_badges|default(0) }}</strong>
+            <span>Badges Unlocked</span>
+        </div>
+
+        <div class="ach-stat">
+            <div class="ach-stat-icon">⭐</div>
+            <strong>{{ stats.total_points|default(0) }}</strong>
+            <span>Total Reward Points</span>
+        </div>
+
+        <div class="ach-stat">
+            <div class="ach-stat-icon">🔥</div>
+            <strong>{{ stats.current_streak|default(0) }}</strong>
+            <span>Current Streak</span>
+        </div>
+
+        <div class="ach-stat">
+            <div class="ach-stat-icon">🚀</div>
+            <strong>{{ stats.longest_streak|default(0) }}</strong>
+            <span>Longest Streak</span>
+        </div>
+
+    </section>
+
+
+    <!-- STREAK -->
+    <section class="ach-section">
+
+        <div class="ach-section-head">
+            <div>
+                <h2>Daily Coding Streak</h2>
+                <p>Practice consistently to maintain your streak.</p>
+            </div>
+        </div>
+
+        <div class="ach-streak">
+
+            <div class="ach-streak-top">
+                <div class="ach-streak-title">
+                    <div class="ach-fire">🔥</div>
+                    <div>
+                        <h3>Your Weekly Activity</h3>
+                        <p>Complete at least one coding activity each day.</p>
+                    </div>
+                </div>
+
+                <div class="ach-streak-count">
+                    {{ stats.current_streak|default(0) }} Days
+                </div>
+            </div>
+
+            <div class="ach-week">
+                {% set days = weekly_activity|default([]) %}
+
+                {% for day in days %}
+                <div class="ach-day {% if day.completed %}done{% endif %}">
+                    <div>{{ day.name }}</div>
+                    <div class="ach-day-circle">
+                        {% if day.completed %}✓{% else %}·{% endif %}
+                    </div>
+                </div>
+                {% else %}
+                {% for day in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
+                <div class="ach-day">
+                    <div>{{ day }}</div>
+                    <div class="ach-day-circle">·</div>
+                </div>
+                {% endfor %}
+                {% endfor %}
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- BADGES -->
+    <section class="ach-section">
+
+        <div class="ach-section-head">
+            <div>
+                <h2>Your Badges</h2>
+                <p>Unlock achievements by completing coding activities.</p>
+            </div>
+        </div>
+
+        {% set default_badges = [
+        {'title':'First Step','description':'Solve your first coding problem.','icon':'🚀','points':10,'unlocked':false},
+        {'title':'Problem Solver','description':'Solve 10 coding problems.','icon':'💡','points':50,'unlocked':false},
+        {'title':'Code Master','description':'Solve 50 coding problems.','icon':'🧠','points':100,'unlocked':false},
+        {'title':'Century Club','description':'Solve 100 coding problems.','icon':'💯','points':200,'unlocked':false},
+        {'title':'7 Day Streak','description':'Practice for 7 consecutive days.','icon':'🔥','points':70,'unlocked':false},
+        {'title':'Java Developer','description':'Solve 10 Java problems.','icon':'☕','points':50,'unlocked':false},
+        {'title':'Python Developer','description':'Solve 10 Python problems.','icon':'🐍','points':50,'unlocked':false},
+        {'title':'Contest Champion','description':'Participate in a coding contest.','icon':'🏆','points':100,'unlocked':false}
+        ] %}
+
+        <div class="ach-grid">
+
+            {% for badge in badges|default(default_badges) %}
+            <div class="ach-card {% if not badge.unlocked %}locked{% endif %}">
+
+                <div class="ach-icon">
+                    {{ badge.icon|default('🏅') }}
+                </div>
+
+                <h3>{{ badge.title }}</h3>
+
+                <p>{{ badge.description }}</p>
+
+                <span class="ach-points">
+                    ⭐ {{ badge.points|default(0) }} Points
+                </span>
+
+                <span class="ach-status">
+                    {% if badge.unlocked %}
+                        ✓ Unlocked
+                    {% else %}
+                        🔒 Locked
+                    {% endif %}
+                </span>
+
+            </div>
+            {% else %}
+            <div class="ach-empty">
+                No achievements available yet.
+            </div>
+            {% endfor %}
+
+        </div>
+    </section>
+
+
+    <!-- MILESTONES -->
+    <section class="ach-section">
+
+        <div class="ach-section-head">
+            <div>
+                <h2>Next Milestones</h2>
+                <p>Track how close you are to your next achievements.</p>
+            </div>
+        </div>
+
+        <div class="ach-milestones">
+
+            {% for milestone in milestones|default([]) %}
+            <div class="ach-milestone">
+
+                <div class="ach-milestone-icon">
+                    {{ milestone.icon|default('🎯') }}
+                </div>
+
+                <div class="ach-milestone-info">
+                    <h4>{{ milestone.title }}</h4>
+                    <p>{{ milestone.description }}</p>
+                </div>
+
+                <div class="ach-milestone-progress">
+                    <span>{{ milestone.current }}/{{ milestone.target }}</span>
+
+                    <div class="ach-progress-track">
+                        <div class="ach-progress-fill"
+                             style="width:{{ milestone.progress|default(0)|int }}%">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            {% else %}
+            <div class="ach-empty">
+                Your next milestones will appear here.
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+{% endblock %}
