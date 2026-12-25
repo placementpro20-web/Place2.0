@@ -681,42 +681,59 @@ def resend_signup_otp():
 
 
 def send_login_otp_email(recipient_email, recipient_name, otp):
-
-    resend.api_key = os.getenv("RESEND_API_KEY", "").strip()
-
-    if not resend.api_key:
-        raise RuntimeError("RESEND_API_KEY is not configured.")
+    import smtplib
+    import ssl
+    from email.message import EmailMessage
 
     recipient_email = str(recipient_email or "").strip().lower()
 
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", recipient_email):
         raise ValueError("A valid recipient email address is required.")
 
-    sender_email = os.getenv(
-        "RESEND_FROM_EMAIL",
-        "onboarding@resend.dev"
-    ).strip()
+    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
+    smtp_security = os.getenv("SMTP_SECURITY", "STARTTLS").strip().upper()
 
-    params = {
-        "from": f"PlacementPro <{sender_email}>",
-        "to": [recipient_email],
-        "subject": "Your PlacementPro sign-in code",
-        "text": (
-            f"Hello {recipient_name},\n\n"
-            f"Your PlacementPro sign-in code is {otp}.\n\n"
-            "It expires in 5 minutes and allows up to 5 attempts.\n\n"
-            "If you did not request it, ignore this email.\n\n"
-            "PlacementPro Team"
-        )
-    }
+    if not smtp_user or not smtp_password:
+        raise RuntimeError("SMTP_USER or SMTP_PASSWORD is not configured.")
+
+    msg = EmailMessage()
+    msg["Subject"] = "Your PlacementPro sign-in code"
+    msg["From"] = f"PlacementPro <{smtp_user}>"
+    msg["To"] = recipient_email
+
+    msg.set_content(
+        f"Hello {recipient_name},\n\n"
+        f"Your PlacementPro sign-in code is {otp}.\n\n"
+        "It expires in 5 minutes and allows up to 5 attempts.\n\n"
+        "If you did not request it, ignore this email.\n\n"
+        "PlacementPro Team"
+    )
 
     try:
-        response = resend.Emails.send(params)
-        print("RESEND OTP EMAIL SENT:", response)
-        return response
+        if smtp_security == "STARTTLS":
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
+                server.starttls(context=ssl.create_default_context())
+                server.login(smtp_user, smtp_password)
+                server.send_message(msg)
+
+        elif smtp_security == "SSL":
+            with smtplib.SMTP_SSL(
+                smtp_host, smtp_port,
+                context=ssl.create_default_context(),
+                timeout=20
+            ) as server:
+                server.login(smtp_user, smtp_password)
+                server.send_message(msg)
+        else:
+            raise ValueError("Unsupported SMTP_SECURITY setting.")
+
+        print("GMAIL SMTP OTP EMAIL SENT:", recipient_email)
 
     except Exception as e:
-        print("RESEND OTP EMAIL ERROR:", str(e))
+        print("GMAIL SMTP OTP EMAIL ERROR:", str(e))
         raise
 
 # ==========================================
