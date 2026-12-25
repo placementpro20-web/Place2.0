@@ -310,14 +310,9 @@ def home():
     )
 def get_google_redirect_uri():
     if IS_RENDER:
-        return (
-            "https://placement-projectadityaw.onrender.com"
-            "/login/google/callback"
-        )
-    return (
-        "http://localhost:5000"
-        "/login/google/callback"
-    )
+        return "https://place2-0.onrender.com/login/google/callback"
+
+    return "http://localhost:5000/login/google/callback"
 @app.route("/login/google")
 def google_login():
     try:
