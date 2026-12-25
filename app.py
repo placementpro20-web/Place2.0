@@ -23,6 +23,7 @@ from functools import wraps
 import pymysql
 import secrets
 import re
+import resend
 import hashlib
 import smtplib
 from email.message import EmailMessage
@@ -680,29 +681,43 @@ def resend_signup_otp():
 
 
 def send_login_otp_email(recipient_email, recipient_name, otp):
-    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
-    smtp_user = os.getenv("SMTP_USER", "").strip()
-    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
-    smtp_security = os.getenv("SMTP_SECURITY", "starttls").strip().lower()
-    if not smtp_user or not smtp_password:
-        raise RuntimeError("SMTP_USER and SMTP_PASSWORD must be configured.")
+
+    resend.api_key = os.getenv("RESEND_API_KEY", "").strip()
+
+    if not resend.api_key:
+        raise RuntimeError("RESEND_API_KEY is not configured.")
+
     recipient_email = str(recipient_email or "").strip().lower()
-    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", recipient_email):
+
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", recipient_email):
         raise ValueError("A valid recipient email address is required.")
-    msg = EmailMessage()
-    msg["Subject"] = "Your PlacementPro sign-in code"
-    msg["From"] = os.getenv("MAIL_FROM", smtp_user).strip()
-    msg["To"] = recipient_email
-    msg.set_content(f"Hello {recipient_name},\n\nYour PlacementPro sign-in code is {otp}. It expires in 5 minutes and allows up to 5 attempts. If you did not request it, ignore this email.\n\nPlacementPro Team")
-    if smtp_security == "ssl":
-        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as server:
-            server.login(smtp_user, smtp_password); server.send_message(msg, from_addr=smtp_user, to_addrs=[recipient_email])
-    else:
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
-            server.ehlo()
-            if smtp_security == "starttls": server.starttls(); server.ehlo()
-            server.login(smtp_user, smtp_password); server.send_message(msg, from_addr=smtp_user, to_addrs=[recipient_email])
+
+    sender_email = os.getenv(
+        "RESEND_FROM_EMAIL",
+        "onboarding@resend.dev"
+    ).strip()
+
+    params = {
+        "from": f"PlacementPro <{sender_email}>",
+        "to": [recipient_email],
+        "subject": "Your PlacementPro sign-in code",
+        "text": (
+            f"Hello {recipient_name},\n\n"
+            f"Your PlacementPro sign-in code is {otp}.\n\n"
+            "It expires in 5 minutes and allows up to 5 attempts.\n\n"
+            "If you did not request it, ignore this email.\n\n"
+            "PlacementPro Team"
+        )
+    }
+
+    try:
+        response = resend.Emails.send(params)
+        print("RESEND OTP EMAIL SENT:", response)
+        return response
+
+    except Exception as e:
+        print("RESEND OTP EMAIL ERROR:", str(e))
+        raise
 
 # ==========================================
 # TRUSTED DEVICE - 30 DAYS
