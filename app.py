@@ -505,48 +505,95 @@ def google_callback():
             except Exception:
                 pass
 
-def send_signup_otp_email(recipient_email, recipient_name, otp):
-    """Send a one-time signup verification code using SMTP credentials from .env."""
-    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
-    smtp_user = os.getenv("SMTP_USER", "").strip()
-    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
-    smtp_security = os.getenv("SMTP_SECURITY", "starttls").strip().lower()
+def _gmail_api_send_email(recipient_email, recipient_name, subject, body):
+    """Send mail through Gmail API (HTTPS), avoiding blocked SMTP ports on Render."""
+    import json as _json
+    import urllib.parse
+    import urllib.request
+    import urllib.error
+    from email.message import EmailMessage
 
-    if not smtp_user or not smtp_password:
-        raise RuntimeError("SMTP_USER and SMTP_PASSWORD must be configured.")
+    client_id = os.getenv("GMAIL_API_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GMAIL_API_CLIENT_SECRET", "").strip()
+    refresh_token = os.getenv("GMAIL_API_REFRESH_TOKEN", "").strip()
+    sender_email = os.getenv("GMAIL_SENDER_EMAIL", "").strip().lower()
+
+    missing = [name for name, value in (
+        ("GMAIL_API_CLIENT_ID", client_id),
+        ("GMAIL_API_CLIENT_SECRET", client_secret),
+        ("GMAIL_API_REFRESH_TOKEN", refresh_token),
+        ("GMAIL_SENDER_EMAIL", sender_email),
+    ) if not value]
+    if missing:
+        raise RuntimeError("Missing Gmail API environment variable(s): " + ", ".join(missing))
+
     recipient_email = str(recipient_email or "").strip().lower()
-    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", recipient_email):
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", recipient_email):
         raise ValueError("A valid recipient email address is required.")
 
-    message = EmailMessage()
-    message["Subject"] = "Verify your PlacementPro email address"
-    message["From"] = os.getenv("MAIL_FROM", smtp_user).strip()
-    message["To"] = recipient_email
-    message.set_content(
-        f"""Hello {recipient_name},
-
-Your PlacementPro email verification code is: {otp}
-
-This code expires in 5 minutes. You have up to 5 attempts.
-If you did not request a PlacementPro account, you can ignore this email.
-
-PlacementPro Team
-"""
+    # Exchange the long-lived refresh token for a short-lived access token.
+    token_data = urllib.parse.urlencode({
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "refresh_token": refresh_token,
+        "grant_type": "refresh_token",
+    }).encode("utf-8")
+    token_req = urllib.request.Request(
+        "https://oauth2.googleapis.com/token", data=token_data,
+        headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST"
     )
+    try:
+        with urllib.request.urlopen(token_req, timeout=25) as response:
+            token_result = _json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:1000]
+        raise RuntimeError(f"Google OAuth token refresh failed (HTTP {exc.code}): {detail}") from exc
 
-    if smtp_security == "ssl":
-        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as server:
-            server.login(smtp_user, smtp_password)
-            server.send_message(message, from_addr=smtp_user, to_addrs=[recipient_email])
-    else:
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
-            server.ehlo()
-            if smtp_security == "starttls":
-                server.starttls()
-                server.ehlo()
-            server.login(smtp_user, smtp_password)
-            server.send_message(message, from_addr=smtp_user, to_addrs=[recipient_email])
+    access_token = token_result.get("access_token")
+    if not access_token:
+        raise RuntimeError("Google OAuth did not return an access_token.")
+
+    message = EmailMessage()
+    message["To"] = recipient_email
+    message["From"] = f"PlacementPro <{sender_email}>"
+    message["Subject"] = subject
+    message.set_content(body)
+    raw_message = base64.urlsafe_b64encode(message.as_bytes()).decode("ascii").rstrip("=")
+    gmail_payload = _json.dumps({"raw": raw_message}).encode("utf-8")
+    gmail_req = urllib.request.Request(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        data=gmail_payload,
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(gmail_req, timeout=25) as response:
+            result = _json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:1000]
+        raise RuntimeError(f"Gmail API send failed (HTTP {exc.code}): {detail}") from exc
+
+    app.logger.info("Gmail API OTP email accepted for recipient %s (message id: %s)",
+                    recipient_email, result.get("id", "unknown"))
+    return result
+
+
+def send_signup_otp_email(recipient_email, recipient_name, otp):
+    """Send signup verification OTP using the configured Gmail API sender."""
+    body = (
+        f"Hello {recipient_name},\n\n"
+        f"Your PlacementPro email verification code is: {otp}\n\n"
+        "This code expires in 5 minutes. You have up to 5 attempts.\n"
+        "If you did not request a PlacementPro account, you can ignore this email.\n\n"
+        "PlacementPro Team"
+    )
+    return _gmail_api_send_email(
+        recipient_email, recipient_name,
+        "Verify your PlacementPro email address", body
+    )
 
 
 @app.route('/signup', methods=['GET', 'POST'])
@@ -707,60 +754,18 @@ def resend_signup_otp():
 
 
 def send_login_otp_email(recipient_email, recipient_name, otp):
-    import smtplib
-    import ssl
-    from email.message import EmailMessage
-
-    recipient_email = str(recipient_email or "").strip().lower()
-
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", recipient_email):
-        raise ValueError("A valid recipient email address is required.")
-
-    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
-    smtp_user = os.getenv("SMTP_USER", "").strip()
-    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
-    smtp_security = os.getenv("SMTP_SECURITY", "STARTTLS").strip().upper()
-
-    if not smtp_user or not smtp_password:
-        raise RuntimeError("SMTP_USER or SMTP_PASSWORD is not configured.")
-
-    msg = EmailMessage()
-    msg["Subject"] = "Your PlacementPro sign-in code"
-    msg["From"] = f"PlacementPro <{smtp_user}>"
-    msg["To"] = recipient_email
-
-    msg.set_content(
+    """Send sign-in OTP using Gmail API HTTPS instead of SMTP."""
+    body = (
         f"Hello {recipient_name},\n\n"
         f"Your PlacementPro sign-in code is {otp}.\n\n"
         "It expires in 5 minutes and allows up to 5 attempts.\n\n"
         "If you did not request it, ignore this email.\n\n"
         "PlacementPro Team"
     )
-
-    try:
-        if smtp_security == "STARTTLS":
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
-                server.starttls(context=ssl.create_default_context())
-                server.login(smtp_user, smtp_password)
-                server.send_message(msg)
-
-        elif smtp_security == "SSL":
-            with smtplib.SMTP_SSL(
-                smtp_host, smtp_port,
-                context=ssl.create_default_context(),
-                timeout=20
-            ) as server:
-                server.login(smtp_user, smtp_password)
-                server.send_message(msg)
-        else:
-            raise ValueError("Unsupported SMTP_SECURITY setting.")
-
-        print("GMAIL SMTP OTP EMAIL SENT:", recipient_email)
-
-    except Exception as e:
-        print("GMAIL SMTP OTP EMAIL ERROR:", str(e))
-        raise
+    return _gmail_api_send_email(
+        recipient_email, recipient_name,
+        "Your PlacementPro sign-in code", body
+    )
 
 # ==========================================
 # TRUSTED DEVICE - 30 DAYS
