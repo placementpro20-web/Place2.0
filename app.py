@@ -316,13 +316,20 @@ def get_google_redirect_uri():
 @app.route("/login/google")
 def google_login():
     try:
-        session.permanent = True
+        # Start a fresh application login so an old PlacementPro session
+        # cannot silently keep the previously authenticated user.
+        session.clear()
 
         redirect_uri = get_google_redirect_uri()
+        app.logger.info("Starting Google sign-in; redirect URI: %s", redirect_uri)
 
-        print("GOOGLE REDIRECT URI:", redirect_uri)
-
-        return google.authorize_redirect(redirect_uri)
+        response = google.authorize_redirect(
+            redirect_uri,
+            prompt="select_account"
+        )
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+        return response
 
     except Exception as e:
         app.logger.exception("GOOGLE LOGIN START ERROR: %s", e)
@@ -350,17 +357,24 @@ def google_callback():
             response.raise_for_status()
             userinfo = response.json()
 
-        name = userinfo.get("name")
-        email = userinfo.get("email")
-        google_id = userinfo.get("sub")
+        if not isinstance(userinfo, dict):
+            raise ValueError("Google account information is invalid")
+
+        name = (userinfo.get("name") or "").strip()
+        email = (userinfo.get("email") or "").strip().lower()
+        google_id = (userinfo.get("sub") or "").strip()
         picture = userinfo.get("picture")
         verified = userinfo.get("email_verified", False)
 
         if not email or not google_id:
             raise ValueError("Google account information incomplete")
 
-        if not verified:
+        if verified is not True:
             raise ValueError("Google email is not verified")
+
+        # Safe diagnostic: records the identity Google actually authenticated,
+        # without exposing access tokens, authorization codes, or secrets.
+        app.logger.info("Google verified account email: %s", email)
 
         conn = get_db_connection()
         cur = conn.cursor()
@@ -369,13 +383,30 @@ def google_callback():
             """
             SELECT *
             FROM users
-            WHERE email = %s
+            WHERE LOWER(email) = %s
             LIMIT 1
             """,
             (email,)
         )
-
         user = cur.fetchone()
+
+        cur.execute(
+            """
+            SELECT id, email
+            FROM users
+            WHERE google_id = %s
+            LIMIT 1
+            """,
+            (google_id,)
+        )
+        google_linked_user = cur.fetchone()
+
+        if google_linked_user and (
+            not user or str(google_linked_user["id"]) != str(user["id"])
+        ):
+            raise ValueError(
+                "This Google account is already linked to a different PlacementPro account."
+            )
 
         if user:
             cur.execute(
@@ -8219,8 +8250,17 @@ def notification_summary():
 @app.route("/logout", methods=["GET", "POST"])
 def logout():
     session.clear()
+    response = redirect(url_for("login"))
+    response.delete_cookie(
+        TRUSTED_DEVICE_COOKIE,
+        path="/",
+        secure=IS_RENDER,
+        httponly=True,
+        samesite="Lax"
+    )
+    response.headers["Cache-Control"] = "no-store"
     flash("You have been logged out successfully.", "success")
-    return redirect(url_for("login"))
+    return response
 import os
 print("TEMPLATE FOLDER:", app.template_folder)
 print("ROOT PATH:", app.root_path)
