@@ -852,6 +852,7 @@ def ensure_user_activity_sessions_table(cursor):
 
 
 @app.route("/api/activity/heartbeat", methods=["POST"])
+@login_required
 def activity_heartbeat():
     """Record active browser time; each ping credits at most 45 seconds."""
     user_id = session.get("user_id")
@@ -1094,6 +1095,7 @@ def resend_login_otp():
 
 
 @app.route("/dashboard")
+@login_required
 def dashboard():
     if "user_id" not in session:
         return redirect(url_for("login"))
@@ -1271,6 +1273,7 @@ def mock_login_required():
         return False
     return True
 @app.route("/mock-tests")
+@login_required
 def mock_test_dashboard():
     if not mock_login_required():
         return redirect(url_for("login"))
@@ -1334,6 +1337,7 @@ def mock_test_dashboard():
         cursor.close()
         conn.close()
 @app.route("/mock-tests/course/<int:course_id>")
+@login_required
 def mock_course_subjects(course_id):
     if not mock_login_required():
         return redirect(url_for("login"))
@@ -1364,6 +1368,7 @@ def mock_course_subjects(course_id):
         cursor.close()
         conn.close()
 @app.route("/mock-test/<share_token>")
+@login_required
 def attempt_mock_test(share_token):
     if not mock_login_required():
         return redirect(url_for("login", next=request.url))
@@ -1465,6 +1470,7 @@ def attempt_mock_test(share_token):
         cursor.close()
         conn.close()
 @app.route("/mock-test/<share_token>/join", methods=["GET", "POST"])
+@login_required
 def mock_test_join(share_token):
     if not mock_login_required():
         return redirect(url_for("login", next=request.url))
@@ -1522,6 +1528,7 @@ def mock_test_join(share_token):
 from flask import abort
 from werkzeug.exceptions import HTTPException
 @app.route("/mock-test/<share_token>/waiting-room")
+@login_required
 def mock_test_waiting_room(share_token):
     if not mock_login_required():
         return redirect(url_for("login", next=request.url))
@@ -1607,6 +1614,7 @@ def mock_test_waiting_room(share_token):
         cursor.close()
         conn.close()
 @app.route("/mock-test/<share_token>/participants", methods=["GET"])
+@login_required
 def mock_test_participants_api(share_token):
     conn = None
     cursor = None
@@ -1730,6 +1738,7 @@ def mock_test_participants_api(share_token):
         if conn:
             conn.close()
 @app.route("/mock-test/<share_token>/ready", methods=["POST"])
+@login_required
 def mock_test_participant_ready(share_token):
     if not mock_login_required():
         return jsonify({"success": False, "message": "Login required."}), 401
@@ -1791,6 +1800,7 @@ def mock_test_participant_ready(share_token):
         cursor.close()
         conn.close()
 @app.route("/mock-test/<share_token>/start", methods=["POST"])
+@login_required
 def start_mock_test(share_token):
     if not mock_login_required():
         return jsonify({"success": False}), 401
@@ -1864,6 +1874,7 @@ def start_mock_test(share_token):
         cursor.close()
         conn.close()
 @app.route("/mock-tests/subject/<int:subject_id>/start", methods=["POST"])
+@login_required
 def start_subject_mock_test(subject_id):
     if not mock_login_required():
         return redirect(url_for("login"))
@@ -2002,6 +2013,7 @@ def start_subject_mock_test(subject_id):
         cursor.close()
         conn.close()
 @app.route("/mock-test/<share_token>/invite")
+@login_required
 def mock_test_invite(share_token):
     if not mock_login_required():
         return redirect(url_for("login"))
@@ -2076,6 +2088,7 @@ def mock_test_invite(share_token):
         conn.close()
 @app.route("/mock-test/<share_token>/send-invitations", methods=["POST"])
 @app.route("/mock-test/<share_token>/invite/send-invitations", methods=["POST"])
+@login_required
 def send_mock_test_invitations(share_token):
     if not mock_login_required():
         return jsonify({
@@ -2180,6 +2193,7 @@ def send_mock_test_invitations(share_token):
         cursor.close()
         conn.close()
 @app.route("/mock-test/result/<int:attempt_id>")
+@login_required
 def mock_test_result(attempt_id):
     if not mock_login_required():
         return redirect(url_for("login", next=request.url))
@@ -2346,6 +2360,7 @@ def mock_test_result(attempt_id):
         cursor.close()
         conn.close()
 @app.route("/mock-test/<share_token>/leaderboard")
+@login_required
 def mock_test_leaderboard(share_token):
     if not mock_login_required():
         return redirect(url_for("login", next=request.url))
@@ -2494,6 +2509,7 @@ def mock_test_leaderboard(share_token):
         conn.close()
 @app.route("/interview")
 @app.route("/interview_questions")
+@login_required
 def interview_questions():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -2686,6 +2702,7 @@ def interview_questions():
             except Exception:
                 pass
 @app.route("/random_interview_question")
+@login_required
 def random_interview_question():
     if "user_id" not in session:
         return jsonify({
@@ -2764,6 +2781,7 @@ def random_interview_question():
         if conn:
             conn.close()
 @app.route("/interview_question/<int:question_id>")
+@login_required
 def interview_question(question_id):
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -2816,6 +2834,7 @@ def interview_question(question_id):
         if conn:
             conn.close()
 @app.route("/api/interview/categories")
+@login_required
 def interview_categories_api():
     if "user_id" not in session:
         return jsonify({
@@ -2858,6 +2877,7 @@ def interview_categories_api():
         if conn:
             conn.close()
 @app.route("/api/interview/search")
+@login_required
 def interview_search_api():
     if "user_id" not in session:
         return jsonify({
@@ -2950,6 +2970,7 @@ def interview_search_api():
     "/api/interview/bookmark/<int:question_id>",
     methods=["POST"]
 )
+@login_required
 def bookmark_interview_question(question_id):
     if "user_id" not in session:
         return jsonify({
@@ -2974,6 +2995,7 @@ def bookmark_interview_question(question_id):
         "total_bookmarks": len(bookmarks)
     })
 @app.route("/interview_bookmarks")
+@login_required
 def interview_bookmarks():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -3034,6 +3056,7 @@ def interview_bookmarks():
             conn.close()
 @app.route("/resume-builder")
 @app.route("/resume_builder")
+@login_required
 def resume_builder():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -3089,6 +3112,7 @@ def resume_builder():
     "/save_resume",
     methods=["POST"]
 )
+@login_required
 def save_resume():
     if "user_id" not in session:
         return jsonify({
@@ -3306,6 +3330,7 @@ def save_resume():
         if conn:
             conn.close()
 @app.route("/api/resume")
+@login_required
 def get_resume():
     if "user_id" not in session:
         return jsonify({
@@ -3358,6 +3383,7 @@ def get_resume():
     "/ats_analysis",
     methods=["GET", "POST"]
 )
+@login_required
 def ats_analysis():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -3513,6 +3539,7 @@ def ats_analysis():
     })
 @app.route("/resume-preview")
 @app.route("/resume_preview")
+@login_required
 def resume_preview():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -3565,6 +3592,7 @@ def resume_preview():
     "/delete_resume",
     methods=["POST"]
 )
+@login_required
 def delete_resume():
     if "user_id" not in session:
         return jsonify({
@@ -3603,6 +3631,7 @@ def delete_resume():
             conn.close()
 @app.route("/communication")
 @app.route("/communication_practice")
+@login_required
 def communication_practice():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -3647,6 +3676,7 @@ def communication_practice():
         if conn:
             conn.close()
 @app.route("/api/communication/random")
+@login_required
 def random_communication_question():
     if "user_id" not in session:
         return jsonify({
@@ -3695,6 +3725,7 @@ def random_communication_question():
         if conn:
             conn.close()
 @app.route('/coding_practice')
+@login_required
 def coding_practice():
 
     if 'user_id' not in session:
@@ -3809,45 +3840,22 @@ def coding_practice():
         if conn:
             conn.close()
 @app.route('/coding')
+@login_required
 def coding_hub():
+    """Legacy Coding Hub URL.
 
+    The old route referenced coding/tests.html, which is not present in the
+    project's templates/coding directory. Keep the URL working by sending
+    users to the existing Coding Practice page. Technical Tests remain
+    available through the dedicated /technical-tests routes.
+    """
     if 'user_id' not in session:
         flash('Please login first.', 'warning')
         return redirect(url_for('login'))
 
-    conn = get_db_connection()
-
-    try:
-        cursor = conn.cursor(pymysql.cursors.DictCursor)
-
-        cursor.execute("""
-            SELECT
-                id,
-                title,
-                description,
-                duration_minutes,
-                total_marks,
-                passing_marks
-            FROM technical_tests
-            WHERE is_active = 1
-            ORDER BY id DESC
-        """)
-
-        tests = cursor.fetchall()
-
-        return render_template(
-            "coding/tests.html",
-            tests=tests
-        )
-
-    except Exception:
-        app.logger.exception("Technical Tests Error")
-        flash('Unable to load technical tests.', 'danger')
-        return redirect(url_for('dashboard'))
-
-    finally:
-        conn.close()
+    return redirect(url_for('coding_practice'))
 @app.route('/coding/<int:question_id>')
+@login_required
 def coding_question(question_id):
 
     if 'user_id' not in session:
@@ -3870,9 +3878,15 @@ def coding_question(question_id):
             flash('Question not found.', 'warning')
             return redirect(url_for('coding_practice'))
 
+        # The project contains question_details.html rather than editor.html.
+        # Keep compatibility with the template's expected variable names.
+        if 'level' not in question:
+            question['level'] = question.get('difficulty', 'Easy')
+
         return render_template(
-            'coding/editor.html',
-            question=question
+            'coding/question_details.html',
+            question=question,
+            problem=question
         )
 
     except Exception:
@@ -3886,6 +3900,7 @@ def coding_question(question_id):
     "/api/coding/run",
     methods=["POST"]
 )
+@login_required
 def run_coding_code():
     if "user_id" not in session:
         return jsonify({
@@ -4039,6 +4054,7 @@ def run_coding_code():
     "/api/coding/submit",
     methods=["POST"]
 )
+@login_required
 def submit_coding():
     if "user_id" not in session:
         return jsonify({
@@ -4131,6 +4147,7 @@ def submit_coding():
         if conn:
             conn.close()
 @app.route("/mock-test/submit/<int:attempt_id>", methods=["POST"])
+@login_required
 def submit_mock_test(attempt_id):
     if not mock_login_required():
         return redirect(url_for("login", next=request.url))
@@ -4264,6 +4281,7 @@ def submit_mock_test(attempt_id):
         cursor.close()
         conn.close()
 @app.route("/my-mock-tests")
+@login_required
 def my_mock_tests():
     if not mock_login_required():
         return redirect(url_for("login"))
@@ -4296,6 +4314,7 @@ def my_mock_tests():
         conn.close()
 @app.route("/progress")
 @app.route("/my_progress")
+@login_required
 def user_progress():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -4381,6 +4400,7 @@ def user_progress():
         if conn:
             conn.close()
 @app.route("/api/activity")
+@login_required
 def activity_api():
     if "user_id" not in session:
         return jsonify({
@@ -4698,6 +4718,8 @@ def admin_user_profile(user_id):
         if conn:
             conn.close()
 @app.route("/admin/mock-questions")
+@login_required
+@admin_required()
 def admin_mock_questions():
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -4728,6 +4750,8 @@ def admin_mock_questions():
         if conn:
             conn.close()
 @app.route("/admin/mock-questions/add", methods=["POST"])
+@login_required
+@admin_required()
 def admin_add_mock_question():
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -4786,6 +4810,8 @@ def admin_add_mock_question():
             conn.close()
 @app.route("/admin/mock-questions/delete", methods=["POST"])
 @app.route("/admin/mock-questions/delete/<int:question_id>", methods=["POST"])
+@login_required
+@admin_required()
 def admin_delete_mock_question(question_id=None):
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -4822,6 +4848,8 @@ def admin_delete_mock_question(question_id=None):
         if conn:
             conn.close()
 @app.route("/admin/interview-questions")
+@login_required
+@admin_required()
 def admin_interview_questions():
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -4860,6 +4888,8 @@ def admin_interview_questions():
             conn.close()
 @app.route("/admin")
 @app.route("/admin/dashboard")
+@login_required
+@admin_required()
 def admin_dashboard():
     from datetime import date, datetime, timedelta
     if not admin_required():
@@ -5073,6 +5103,8 @@ def edit_monthly_subscription():
         conn.close()
 @app.route("/admin/change-role", methods=["POST"])
 @app.route("/admin/change-role/<int:user_id>", methods=["POST"])
+@login_required
+@admin_required()
 def admin_change_role(user_id=None):
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -5129,6 +5161,8 @@ def admin_change_role(user_id=None):
             conn.close()
 @app.route("/admin/delete-user", methods=["POST"])
 @app.route("/admin/delete-user/<int:user_id>", methods=["POST"])
+@login_required
+@admin_required()
 def admin_delete_user(user_id=None):
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -5197,6 +5231,8 @@ def admin_delete_user(user_id=None):
         if conn:
             conn.close()
 @app.route("/admin/interview-questions/add", methods=["POST"])
+@login_required
+@admin_required()
 def admin_add_interview_question():
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -5267,6 +5303,8 @@ def admin_add_interview_question():
             conn.close()
 @app.route("/admin/interview-questions/delete", methods=["POST"])
 @app.route("/admin/interview-questions/delete/<int:question_id>", methods=["POST"])
+@login_required
+@admin_required()
 def admin_delete_interview_question(question_id=None):
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -5340,6 +5378,7 @@ def get_ai_response(prompt):
     return None
 @app.route("/ai-coach")
 @app.route("/ai_coach")
+@login_required
 def ai_coach():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -5355,6 +5394,7 @@ def ai_coach():
     "/api/ai_coach",
     methods=["POST"]
 )
+@login_required
 def ai_coach_api():
     if "user_id" not in session:
         return jsonify({
@@ -5419,6 +5459,7 @@ Student message:
     })
 @app.route("/ai-interview")
 @app.route("/ai_interview")
+@login_required
 def ai_interview():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -5430,6 +5471,7 @@ def ai_interview():
     "/api/ai-interview/question",
     methods=["POST"]
 )
+@login_required
 def ai_interview_question():
     if "user_id" not in session:
         return jsonify({
@@ -5479,6 +5521,7 @@ Do not provide a long explanation.
     "/api/ai-interview/evaluate",
     methods=["POST"]
 )
+@login_required
 def ai_interview_evaluate():
     if "user_id" not in session:
         return jsonify({
@@ -5540,6 +5583,7 @@ Keep the feedback constructive and concise.
     })
 @app.route("/ai-resume")
 @app.route("/ai_resume")
+@login_required
 def ai_resume():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -5551,6 +5595,7 @@ def ai_resume():
     "/api/ai-resume/summary",
     methods=["POST"]
 )
+@login_required
 def ai_resume_summary():
     if "user_id" not in session:
         return jsonify({
@@ -5618,6 +5663,7 @@ Requirements:
     "/api/ai-resume/project",
     methods=["POST"]
 )
+@login_required
 def ai_project_description():
     if "user_id" not in session:
         return jsonify({
@@ -5672,6 +5718,7 @@ Rules:
     "/api/ai/skill-gap",
     methods=["POST"]
 )
+@login_required
 def ai_skill_gap():
     if "user_id" not in session:
         return jsonify({
@@ -5728,6 +5775,7 @@ that were not provided.
     "/api/ai/communication",
     methods=["POST"]
 )
+@login_required
 def ai_communications():
     if "user_id" not in session:
         return jsonify({
@@ -5769,6 +5817,7 @@ Keep it encouraging and concise.
         "feedback": str(response).strip()
     })
 @app.route("/api/ai/history")
+@login_required
 def ai_history():
     if "user_id" not in session:
         return jsonify({
@@ -5787,6 +5836,7 @@ def ai_history():
     "/api/ai/history",
     methods=["POST"]
 )
+@login_required
 def save_ai_history():
     if "user_id" not in session:
         return jsonify({
@@ -5824,6 +5874,7 @@ def save_ai_history():
     "/api/ai/history/clear",
     methods=["POST"]
 )
+@login_required
 def clear_ai_history():
     if "user_id" not in session:
         return jsonify({
@@ -5839,6 +5890,7 @@ def clear_ai_history():
         "message": "AI history cleared."
     })
 @app.route("/search")
+@login_required
 def global_search():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -5952,6 +6004,7 @@ def global_search():
         if conn:
             conn.close()
 @app.route("/api/search")
+@login_required
 def global_search_api():
     if "user_id" not in session:
         return jsonify({
@@ -6176,6 +6229,7 @@ def contact_api():
         if conn:
             conn.close()
 @app.route("/feedback")
+@login_required
 def feedback():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -6187,6 +6241,7 @@ def feedback():
     "/api/feedback",
     methods=["POST"]
 )
+@login_required
 def submit_feedback():
     if "user_id" not in session:
         return jsonify({
@@ -6324,6 +6379,7 @@ def get_pagination(
 from flask import request, jsonify, session
 from flask import request, jsonify, session
 @app.route("/api/course/progress", methods=["POST"])
+@login_required
 def save_course_progress():
     if "user_id" not in session:
         return jsonify({"error": "Login required"}), 401
@@ -6353,6 +6409,7 @@ def save_course_progress():
         "success": True
     })
 @app.route("/api/course/progress", methods=["GET"])
+@login_required
 def get_course_progress():
     if "user_id" not in session:
         return jsonify({"error": "Login required"}), 401
@@ -6382,6 +6439,7 @@ def get_course_progress():
         "streak": 0
     })
 @app.route("/api/course/progress", methods=["GET"])
+@login_required
 def load_course_progress():
     progress = session.get("course_progress", {
         "lesson": 0,
@@ -6560,6 +6618,7 @@ def complete_day(course_name,day):
     finally:
         cursor.close()
 @app.route("/notes")
+@login_required
 def notes():
     if "user_id" not in session:
         return redirect(url_for("login"))
@@ -6602,6 +6661,7 @@ def notes():
         if conn:
             conn.close()
 @app.route("/leaderboard")
+@login_required
 def leaderboard():
 
     conn = None
@@ -6765,6 +6825,7 @@ def leaderboard():
         if conn:
             conn.close()
 @app.route("/results")
+@login_required
 def results():
     if "user_id" not in session:
         flash("Please login first.", "warning")
@@ -7129,6 +7190,7 @@ def settings():
         if conn:
             conn.close()
 @app.route("/profile")
+@login_required
 def profile():
     if not session.get("user_id"):
         return redirect(url_for("login"))
@@ -7417,6 +7479,8 @@ def courses():
         if conn:
             conn.close()
 @app.route("/admin/pyq/courses", methods=["GET", "POST"])
+@login_required
+@admin_required()
 def pyq_admin_courses():
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -7594,6 +7658,7 @@ def are_friends(cursor, user1, user2):
     """, (user1, user2, user2, user1))
     return cursor.fetchone() is not None
 @app.route("/friends")
+@login_required
 def friends():
     if not social_login_required():
         return redirect(url_for("login"))
@@ -7698,6 +7763,7 @@ def friends():
         cursor.close()
         conn.close()
 @app.route("/friends/send/<int:user_id>", methods=["POST"])
+@login_required
 def send_friend_request(user_id):
     if not social_login_required():
         return redirect(url_for("login"))
@@ -7757,6 +7823,7 @@ def send_friend_request(user_id):
     "/friends/accept/<int:request_id>",
     methods=["POST"]
 )
+@login_required
 def accept_friend_request(request_id):
     if not social_login_required():
         return redirect(url_for("login"))
@@ -7802,6 +7869,7 @@ def accept_friend_request(request_id):
     "/friends/reject/<int:request_id>",
     methods=["POST"]
 )
+@login_required
 def reject_friend_request(request_id):
     if not social_login_required():
         return redirect(url_for("login"))
@@ -7825,6 +7893,7 @@ def reject_friend_request(request_id):
         conn.close()
     return redirect(url_for("friends"))
 @app.route("/messages")
+@login_required
 def messages():
     if not social_login_required():
         return redirect(url_for("login"))
@@ -7927,6 +7996,7 @@ def messages():
         cursor.close()
         conn.close()
 @app.route("/messages/send", methods=["POST"])
+@login_required
 def send_message():
     is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     if not social_login_required():
@@ -8013,6 +8083,7 @@ def send_message():
         conn.close()
     return redirect(url_for("messages", user=receiver_id))
 @app.route("/notifications")
+@login_required
 def notifications():
     if not social_login_required():
         return redirect(url_for("login"))
@@ -8062,6 +8133,8 @@ def notifications():
         cursor.close()
         conn.close()
 @app.route("/debug-notifications")
+@login_required
+@admin_required()
 def debug_notifications():
     if not social_login_required():
         return "Not logged in"
@@ -8083,6 +8156,7 @@ def debug_notifications():
         cursor.close()
         conn.close()
 @app.route("/mock-tests/create", methods=["GET", "POST"])
+@login_required
 def create_mock_test():
     if not mock_login_required():
         return redirect(url_for("login"))
@@ -8246,6 +8320,7 @@ def create_mock_test():
     "/notifications/read/<int:notification_id>",
     methods=["POST"]
 )
+@login_required
 def mark_notification_read(notification_id):
     if not social_login_required():
         return redirect(url_for("login"))
@@ -8270,6 +8345,8 @@ def mark_notification_read(notification_id):
     "/admin/pyq/courses/toggle/<int:course_id>",
     methods=["POST"]
 )
+@login_required
+@admin_required()
 def pyq_toggle_course(course_id):
     if not admin_required():
         flash("Admin access required.", "danger")
@@ -8321,6 +8398,7 @@ def pyq_toggle_course(course_id):
         if conn:
             conn.close()
 @app.route("/api/notifications/summary")
+@login_required
 def notification_summary():
     if not social_login_required():
         return jsonify({
@@ -8412,6 +8490,7 @@ def ensure_feedback_table(cursor):
         )
     """)
 @app.route("/feedback", methods=["GET", "POST"])
+@login_required
 def student_feedback():
 
     if not session.get("user_id"):
@@ -10825,6 +10904,7 @@ def pricing():
     finally:
         conn.close()
 @app.route("/mock-tests/history")
+@login_required
 def mock_test_history():
 
     if not mock_login_required():
@@ -10961,6 +11041,7 @@ def technical_login_required():
 
 
 @app.route("/technical-tests")
+@login_required
 def technical_tests():
 
     if not technical_login_required():
@@ -11010,6 +11091,7 @@ def technical_tests():
 
 
 @app.route("/technical-tests/<int:test_id>/instructions")
+@login_required
 def technical_test_instructions(test_id):
 
     if not technical_login_required():
@@ -11057,6 +11139,7 @@ def technical_test_instructions(test_id):
     "/technical-tests/<int:test_id>/start",
     methods=["POST"]
 )
+@login_required
 def technical_test_start(test_id):
 
     if not technical_login_required():
@@ -11144,6 +11227,7 @@ def technical_test_start(test_id):
 @app.route(
     "/technical-tests/attempt/<int:attempt_id>"
 )
+@login_required
 def technical_test_interface(attempt_id):
 
     if not technical_login_required():
@@ -11253,6 +11337,7 @@ def technical_test_interface(attempt_id):
     "/technical-tests/attempt/<int:attempt_id>/submit",
     methods=["POST"]
 )
+@login_required
 def technical_test_submit(attempt_id):
 
     if not technical_login_required():
@@ -11379,6 +11464,7 @@ def technical_test_submit(attempt_id):
 @app.route(
     "/technical-tests/result/<int:attempt_id>"
 )
+@login_required
 def technical_test_result(attempt_id):
 
     if not technical_login_required():
